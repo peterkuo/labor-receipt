@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="零上傳勞報單 — 台灣個人接案、講師、臨時工專用 100% 本機零上傳勞務報酬單生成器。自動試算二代健保 2.11% 與預扣所得稅，支援防盜浮水印證件合成、手寫簽名板與 A4 PNG／PDF 匯出。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="零上傳勞報單 · Labor Receipt">
+  <meta property="og:description" content="100% local, zero-upload Taiwan labor remuneration receipt generator with NHI/tax calculation, watermarked ID/passbook attachments, signature pad, and A4 export.">
+  <meta name="apple-mobile-web-app-title" content="零上傳勞報單">
+  <title>零上傳勞報單</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./tax.js"></script>
+  <script defer src="./canvas-export.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar no-print">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h9l4 4v14H6z"/>
+            <path d="M14 3v5h5"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+        </span>
+        <strong class="brand-title" data-i18n="appTitle">零上傳勞報單</strong>
+        <span class="version-meta" dir="ltr">
+          <small id="version">v001 · Beta</small>
+          <span class="byline">by TaiOne</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-chip" data-i18n-title="privacyTip" title="所有資料僅於瀏覽器本機處理，絕不上傳伺服器">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
+            <path d="M9.5 12.2l1.8 1.8 3.6-3.8"/>
+          </svg>
+          <span data-i18n="zeroUpload">100% 本機零上傳</span>
+        </span>
+        <select id="language" aria-label="語言"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.6 9.4a2.5 2.5 0 0 1 4.7.8c0 1.6-2.3 2.1-2.3 3.6"/>
+            <circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Tab Switcher -->
+    <nav class="mobile-tabs no-print" aria-label="檢視切換">
+      <button id="tabEdit" type="button" class="tab-btn is-active" aria-selected="true" data-i18n="tabEdit">填寫資料</button>
+      <button id="tabPreview" type="button" class="tab-btn" aria-selected="false" data-i18n="tabPreview">A4 預覽與匯出</button>
+    </nav>
+
+    <main class="workspace" data-mobile-view="edit">
+      <!-- LEFT: EDITOR -->
+      <section class="editor-col no-print" aria-label="表單編輯區">
+        <!-- Card 1: Amount & Tax Engine (Open by default, 1-second usable) -->
+        <article class="card">
+          <div class="card-head">
+            <h1 class="card-title" data-i18n="secTax">金額與稅務試算</h1>
+            <select id="taxYear" class="compact-select" aria-label="適用稅法年度">
+              <option value="2026">2026 (115年)</option>
+              <option value="2025">2025 (114年)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-i18n="incomeTypeLabel">所得類別</span>
+            <div class="segmented" role="radiogroup" aria-label="所得類別">
+              <button type="button" class="seg-btn is-active" data-income-type="9A">
+                <strong dir="ltr">9A</strong><span data-i18n="type9AShort">執行業務</span>
+              </button>
+              <button type="button" class="seg-btn" data-income-type="9B">
+                <strong dir="ltr">9B</strong><span data-i18n="type9BShort">稿費講演</span>
+              </button>
+              <button type="button" class="seg-btn" data-income-type="50">
+                <strong dir="ltr">50</strong><span data-i18n="type50Short">兼職薪資</span>
+              </button>
+            </div>
+            <small id="incomeTypeHint" class="field-hint"></small>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="grossAmount" class="field-label" data-i18n="grossLabel">給付總額（應領金額，NT$）</label>
+              <button id="toggleReverse" type="button" class="link-btn" data-i18n="reverseBtn">實領反推？</button>
+            </div>
+            <div class="money-input-wrap">
+              <span class="currency-prefix" dir="ltr">NT$</span>
+              <input id="grossAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="30000" value="30000">
+            </div>
+            <div class="quick-amounts">
+              <button type="button" class="chip-btn" data-quick-amount="10000" dir="ltr">10,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="20000" dir="ltr">20,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="25000" dir="ltr">25,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="30000" dir="ltr">30,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="50000" dir="ltr">50,000</button>
+            </div>
+          </div>
+
+          <div id="reversePanel" class="reverse-panel" hidden>
+            <label for="targetNet" class="field-label" data-i18n="targetNetLabel">希望實領金額（NT$）</label>
+            <div class="reverse-row">
+              <input id="targetNet" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 30000">
+              <button id="applyReverse" type="button" class="btn-secondary" data-i18n="applyReverseBtn">反推應領</button>
+            </div>
+            <small id="reverseHint" class="field-hint"></small>
+          </div>
+
+          <label class="check-row">
+            <input id="nhiExempt" type="checkbox">
+            <span data-i18n="nhiExemptLabel">免扣二代健保補充保費（如職業工會投保／附證明）</span>
+          </label>
+
+          <!-- Live Calculation Ledger -->
+          <div class="calc-board" aria-live="polite">
+            <div class="calc-row">
+              <span data-i18n="calcGross">應領金額</span>
+              <strong id="statGross" class="num" dir="ltr">NT$ 0</strong>
+            </div>
+            <div class="calc-row">
+              <span class="calc-label-wrap">
+                <span data-i18n="calcTax">預扣所得稅</span>
+                <small id="statTaxNote" class="calc-badge">—</small>
+              </span>
+              <span id="statTax" class="num is-deduct" dir="ltr">NT$ 0</span>
+            </div>
+            <div class="calc-row">
+              <span class="calc-label-wrap">
+                <span data-i18n="calcNhi">二代健保 2.11%</span>
+                <small id="statNhiNote" class="calc-badge">—</small>
+              </span>
+              <span id="statNhi" class="num is-deduct" dir="ltr">NT$ 0</span>
+            </div>
+            <div class="calc-row calc-row-net">
+              <span class="calc-label-wrap">
+                <strong data-i18n="calcNet">實領金額</strong>
+                <small id="statChinese" class="calc-sub">—</small>
+              </span>
+              <strong id="statNet" class="num net-value" dir="ltr">NT$ 0</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Receipt & Payee Details -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="secInfo">項目與個人資料</h2>
+          </div>
+
+          <div class="grid-2">
+            <div class="field col-span-2">
+              <label for="projectTitle" class="field-label" data-i18n="projectLabel">領款項目／專案名稱</label>
+              <input id="projectTitle" type="text" placeholder="例如：品牌視覺設計外包費用／專題講座鐘點費">
+            </div>
+            <div class="field">
+              <label for="servicePeriod" class="field-label" data-i18n="periodLabel">服務期間</label>
+              <input id="servicePeriod" type="text" placeholder="例如：2026/12/01–12/25">
+            </div>
+            <div class="field">
+              <label for="payDate" class="field-label" data-i18n="payDateLabel">填表／簽署日期</label>
+              <input id="payDate" type="date">
+            </div>
+            <div class="field">
+              <label for="payerName" class="field-label" data-i18n="payerNameLabel">給付單位名稱</label>
+              <input id="payerName" type="text" placeholder="公司／單位全銜">
+            </div>
+            <div class="field">
+              <label for="payerTaxId" class="field-label" data-i18n="payerTaxIdLabel">統一編號（選填）</label>
+              <input id="payerTaxId" type="text" inputmode="numeric" maxlength="8" placeholder="8 碼統編">
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="payeeName" class="field-label" data-i18n="payeeNameLabel">領款人姓名</label>
+              <input id="payeeName" type="text" autocomplete="name" placeholder="真實姓名">
+            </div>
+            <div class="field">
+              <label for="payeeId" class="field-label" data-i18n="payeeIdLabel">身分證字號／居留證號</label>
+              <input id="payeeId" type="text" maxlength="10" placeholder="A123456789">
+              <small id="payeeIdHint" class="field-hint"></small>
+            </div>
+            <div class="field">
+              <label for="payeePhone" class="field-label" data-i18n="payeePhoneLabel">聯絡電話</label>
+              <input id="payeePhone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx">
+            </div>
+            <div class="field">
+              <label for="receiptNo" class="field-label" data-i18n="receiptNoLabel">單據編號（選填）</label>
+              <input id="receiptNo" type="text" placeholder="例如：LR-2026-001">
+            </div>
+            <div class="field col-span-2">
+              <label for="payeeAddress" class="field-label" data-i18n="payeeAddressLabel">戶籍／通訊地址</label>
+              <input id="payeeAddress" type="text" autocomplete="street-address" placeholder="扣繳憑單寄送地址">
+            </div>
+            <div class="field">
+              <label for="bankName" class="field-label" data-i18n="bankNameLabel">匯款銀行與分行</label>
+              <input id="bankName" type="text" list="twBankList" placeholder="例如：808 玉山商業銀行">
+              <datalist id="twBankList"></datalist>
+            </div>
+            <div class="field">
+              <label for="bankAccount" class="field-label" data-i18n="bankAccountLabel">匯款帳號</label>
+              <input id="bankAccount" type="text" inputmode="numeric" placeholder="純數字帳號">
+            </div>
+            <div class="field">
+              <label for="bankAccountName" class="field-label" data-i18n="bankAccountNameLabel">戶名（留空同領款人）</label>
+              <input id="bankAccountName" type="text" placeholder="與存摺封面相同">
+            </div>
+            <div class="field">
+              <label for="notes" class="field-label" data-i18n="notesLabel">備註（選填）</label>
+              <input id="notes" type="text" placeholder="其他補充說明">
+            </div>
+          </div>
+
+          <div class="profile-bar">
+            <label class="check-row compact">
+              <input id="rememberProfile" type="checkbox">
+              <span data-i18n="rememberLabel">記住我的常用個人資料（僅存此瀏覽器本機）</span>
+            </label>
+            <div class="profile-actions">
+              <button id="clearPersonalBtn" type="button" class="btn-danger-ghost" data-i18n="clearPersonalBtn">
+                一鍵清除個資
+              </button>
+              <div id="clearConfirmBox" class="confirm-inline" hidden>
+                <span data-i18n="clearConfirmText">清除本機已存資料與目前表單？</span>
+                <button id="clearConfirmYes" type="button" class="btn-danger" data-i18n="confirmYes">確認清除</button>
+                <button id="clearConfirmNo" type="button" class="btn-ghost" data-i18n="cancel">取消</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Attachments & Anti-Theft Watermark -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="secAttach">證件與存摺附件（防盜浮水印）</h2>
+            <span class="mini-note" data-i18n="memOnlyNote">僅留記憶體，不寫入硬碟</span>
+          </div>
+
+          <div class="watermark-controls">
+            <div class="field">
+              <label for="watermarkText" class="field-label" data-i18n="watermarkTextLabel">浮水印文字</label>
+              <input id="watermarkText" type="text" placeholder="僅供 XX 公司請款使用">
+            </div>
+            <div class="wm-options">
+              <label class="check-row compact">
+                <input id="watermarkEnabled" type="checkbox" checked>
+                <span data-i18n="watermarkEnableLabel">自動加上浮水印</span>
+              </label>
+              <select id="watermarkStyle" class="compact-select" aria-label="浮水印樣式">
+                <option value="tile" data-i18n="wmTile">斜紋滿版</option>
+                <option value="center" data-i18n="wmCenter">中央單行</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <div class="upload-slot" data-slot="idFront">
+              <input id="fileIdFront" type="file" accept="image/*" class="sr-only">
+              <label for="fileIdFront" class="upload-drop">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <circle cx="8.5" cy="11" r="2"/>
+                  <path d="M14 10h4M14 14h3M5.5 16c.8-1.6 2-2.2 3-2.2s2.2.6 3 2.2"/>
+                </svg>
+                <strong data-i18n="slotIdFront">身分證正面</strong>
+                <small data-i18n="tapUpload">點擊選擇或拍照</small>
+              </label>
+              <div id="thumbIdFront" class="slot-preview" hidden>
+                <img id="imgThumbIdFront" alt="身分證正面浮水印預覽">
+                <div class="slot-tools">
+                  <button id="rotIdFront" type="button" class="mini-btn" aria-label="旋轉身分證正面 90 度" data-i18n="rotate">旋轉</button>
+                  <button id="delIdFront" type="button" class="mini-btn is-del" aria-label="移除身分證正面" data-i18n="remove">移除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot" data-slot="idBack">
+              <input id="fileIdBack" type="file" accept="image/*" class="sr-only">
+              <label for="fileIdBack" class="upload-drop">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <path d="M6 10h12M6 14h6"/>
+                </svg>
+                <strong data-i18n="slotIdBack">身分證反面</strong>
+                <small data-i18n="tapUpload">點擊選擇或拍照</small>
+              </label>
+              <div id="thumbIdBack" class="slot-preview" hidden>
+                <img id="imgThumbIdBack" alt="身分證反面浮水印預覽">
+                <div class="slot-tools">
+                  <button id="rotIdBack" type="button" class="mini-btn" aria-label="旋轉身分證反面 90 度" data-i18n="rotate">旋轉</button>
+                  <button id="delIdBack" type="button" class="mini-btn is-del" aria-label="移除身分證反面" data-i18n="remove">移除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot upload-slot-wide" data-slot="passbook">
+              <input id="filePassbook" type="file" accept="image/*" class="sr-only">
+              <label for="filePassbook" class="upload-drop">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>
+                  <path d="M3 10h18M7 15h4M15 15h2"/>
+                </svg>
+                <strong data-i18n="slotPassbook">存摺封面</strong>
+                <small data-i18n="tapUpload">點擊選擇或拍照</small>
+              </label>
+              <div id="thumbPassbook" class="slot-preview" hidden>
+                <img id="imgThumbPassbook" alt="存摺封面浮水印預覽">
+                <div class="slot-tools">
+                  <button id="rotPassbook" type="button" class="mini-btn" aria-label="旋轉存摺封面 90 度" data-i18n="rotate">旋轉</button>
+                  <button id="delPassbook" type="button" class="mini-btn is-del" aria-label="移除存摺封面" data-i18n="remove">移除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Handwritten Signature Pad -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="secSign">領款人手寫簽名</h2>
+            <div class="pen-colors" role="group" aria-label="筆色">
+              <button id="penBlack" type="button" class="pen-dot is-active" style="--pen:#1c201e" aria-label="墨黑"></button>
+              <button id="penBlue" type="button" class="pen-dot" style="--pen:#1b4079" aria-label="深藍"></button>
+            </div>
+          </div>
+
+          <div class="sig-pad-wrap">
+            <canvas id="signatureCanvas" width="720" height="220" aria-label="手寫簽名板"></canvas>
+            <span id="sigPlaceholder" class="sig-placeholder" data-i18n="sigPlaceholder">請在此以滑鼠或手指簽名</span>
+          </div>
+
+          <div class="sig-actions">
+            <button id="sigUndo" type="button" class="btn-secondary" data-i18n="sigUndo">撤銷一筆</button>
+            <button id="sigClear" type="button" class="btn-secondary" data-i18n="sigClear">清除重簽</button>
+            <span id="sigStatus" class="mini-note" data-i18n="sigEmpty">尚未簽名</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- RIGHT: LIVE A4 PREVIEW & EXPORT -->
+      <section class="preview-col" aria-label="A4 單據預覽與匯出">
+        <div class="export-bar no-print">
+          <button id="btnPrint" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="7"/>
+            </svg>
+            <span data-i18n="btnPrint">列印 / 存 PDF</span>
+          </button>
+          <button id="btnExportPng" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+            <span data-i18n="btnPng">匯出 A4 PNG</span>
+          </button>
+          <button id="btnCopySummary" type="button" class="btn-ghost-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-i18n="btnCopy">複製摘要</span>
+          </button>
+          <button id="btnShare" type="button" class="btn-ghost-icon" data-i18n-title="shareTip" title="僅分享本工具網址，不含任何個人資料">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="2.5"/>
+              <circle cx="6" cy="12" r="2.5"/>
+              <circle cx="18" cy="19" r="2.5"/>
+              <path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/>
+            </svg>
+            <span data-i18n="btnShare">分享</span>
+          </button>
+        </div>
+
+        <div class="paper-stage">
+          <div id="a4Sheet" class="a4-sheet">
+            <div class="sheet-head">
+              <div class="sheet-sub-left">零上傳本機生成</div>
+              <h2 class="sheet-title">勞 務 報 酬 單</h2>
+              <div class="sheet-sub-right">
+                <div>填表日期：<span id="pvPayDate">—</span></div>
+                <div id="pvReceiptNoWrap" hidden>單據編號：<span id="pvReceiptNo"></span></div>
+              </div>
+            </div>
+
+            <table class="sheet-table">
+              <tbody>
+                <tr>
+                  <th class="k">給付單位</th>
+                  <td id="pvPayerName" class="v-wide">（未填寫）</td>
+                  <th class="k">統一編號</th>
+                  <td id="pvPayerTaxId" class="v-narrow mono">—</td>
+                </tr>
+                <tr>
+                  <th class="k">所得類別</th>
+                  <td colspan="3" class="type-checks">
+                    <span id="pvCheck9A" class="pv-check is-checked"><span class="box"></span>9A 執行業務所得</span>
+                    <span id="pvCheck9B" class="pv-check"><span class="box"></span>9B 稿費／演講費</span>
+                    <span id="pvCheck50" class="pv-check"><span class="box"></span>50 兼職薪資所得</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="k">領款項目</th>
+                  <td id="pvProjectTitle" class="v-wide">（未填寫項目名稱）</td>
+                  <th class="k">服務期間</th>
+                  <td id="pvServicePeriod" class="v-narrow">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="sheet-table sheet-mt">
+              <thead>
+                <tr>
+                  <th style="width:24%">計算項目</th>
+                  <th style="width:21%; text-align:right">金額（NT$）</th>
+                  <th>計算說明與門檻判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>應領金額（給付總額）</strong></td>
+                  <td id="pvGross" class="num-right">0</td>
+                  <td id="pvTaxYearNote" class="muted-cell">適用 2026 年度稅法門檻（境內居住者）</td>
+                </tr>
+                <tr>
+                  <td>代扣所得稅</td>
+                  <td id="pvTax" class="num-right">0</td>
+                  <td id="pvTaxDesc" class="muted-cell">—</td>
+                </tr>
+                <tr>
+                  <td>代扣二代健保補充保費</td>
+                  <td id="pvNhi" class="num-right">0</td>
+                  <td id="pvNhiDesc" class="muted-cell">—</td>
+                </tr>
+                <tr>
+                  <td>代扣合計</td>
+                  <td id="pvDeduction" class="num-right">0</td>
+                  <td class="muted-cell">由給付單位依法代為扣繳並開立扣繳憑單</td>
+                </tr>
+                <tr class="net-row">
+                  <td><strong>實領金額</strong></td>
+                  <td id="pvNet" class="num-right net-num">NT$ 0</td>
+                  <td id="pvChinese" class="net-zh">新台幣 零元整</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="sheet-table sheet-mt">
+              <tbody>
+                <tr>
+                  <th class="k">領款人姓名</th>
+                  <td id="pvPayeeName">—</td>
+                  <th class="k">身分證字號</th>
+                  <td id="pvPayeeId" class="mono">—</td>
+                </tr>
+                <tr>
+                  <th class="k">聯絡電話</th>
+                  <td id="pvPayeePhone" class="mono">—</td>
+                  <th class="k">匯款銀行</th>
+                  <td id="pvBankName">—</td>
+                </tr>
+                <tr>
+                  <th class="k">戶名</th>
+                  <td id="pvBankAccountName">—</td>
+                  <th class="k">匯款帳號</th>
+                  <td id="pvBankAccount" class="mono">—</td>
+                </tr>
+                <tr>
+                  <th class="k">戶籍／通訊地址</th>
+                  <td colspan="3" id="pvPayeeAddress">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="sheet-attachments sheet-mt">
+              <div class="att-box">
+                <div class="att-head">身分證正面影本黏貼處</div>
+                <div class="att-body">
+                  <img id="pvImgIdFront" alt="身分證正面" hidden>
+                  <span id="pvEmptyIdFront" class="att-empty">（未附圖／可於本機匯入並加防盜浮水印）</span>
+                </div>
+              </div>
+              <div class="att-box">
+                <div class="att-head">身分證反面影本黏貼處</div>
+                <div class="att-body">
+                  <img id="pvImgIdBack" alt="身分證反面" hidden>
+                  <span id="pvEmptyIdBack" class="att-empty">（未附圖／可於本機匯入並加防盜浮水印）</span>
+                </div>
+              </div>
+              <div class="att-box att-wide">
+                <div class="att-head">存摺封面影本黏貼處（須清晰顯示銀行代碼、分行、戶名與帳號）</div>
+                <div class="att-body att-body-wide">
+                  <img id="pvImgPassbook" alt="存摺封面" hidden>
+                  <span id="pvEmptyPassbook" class="att-empty">（未附圖／可於本機匯入並加防盜浮水印）</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-sign sheet-mt">
+              <div class="sign-left">
+                <p class="legal-line">茲收到上列勞務報酬無誤，本人確認所得資料正確，同意給付單位依法申報各類所得扣繳憑單。</p>
+                <div class="sig-line">
+                  <span class="sig-label">領款人簽章：</span>
+                  <div class="sig-img-slot">
+                    <img id="pvSignature" alt="領款人手寫簽名" hidden>
+                    <span id="pvSigEmpty" class="att-empty">（請於此簽名或蓋章）</span>
+                  </div>
+                </div>
+                <div class="sig-date">簽署日期：<span id="pvSignDate">—</span></div>
+              </div>
+              <div class="sign-right">
+                <div class="reviewer-cell">
+                  <div class="rev-head">經手人</div>
+                  <div class="rev-space"></div>
+                </div>
+                <div class="reviewer-cell">
+                  <div class="rev-head">主管／財務核章</div>
+                  <div class="rev-space"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="pvNotes" class="sheet-notes" hidden></div>
+            <div class="sheet-footer">
+              本表單由「零上傳勞報單」100% 本機端生成，所有個資與證件影本未經任何伺服器傳輸。稅務試算依台灣公告門檻供參考，實際金額以給付單位核定為準。
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Sticky Summary Bar -->
+    <div id="mobileBar" class="mobile-bar no-print">
+      <div>
+        <small data-i18n="calcNet">實領金額</small>
+        <strong id="mobileNet" class="num" dir="ltr">NT$ 0</strong>
+      </div>
+      <button id="mobileQuickPreview" type="button" class="btn-primary" data-i18n="mobilePreviewBtn">預覽並匯出</button>
+    </div>
+  </div>
+
+  <!-- Toast (non-layout-shifting) -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+
+  <!-- Help Dialog (preserves all webapp-kit install, offline, history & license hooks) -->
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">使用說明</h2>
+      <button id="close" aria-label="關閉" class="icon-btn">×</button>
+    </form>
+    <div class="help-section">
+      <h3 data-i18n="helpTaxTitle">台灣稅務試算規則（境內居住者）</h3>
+      <ul class="help-list">
+        <li><strong>9A 執行業務 / 9B 稿費講演</strong>：二代健保 2.11% 單次給付達 <strong>NT$20,000</strong>（含）以上計收（四捨五入）；所得稅 10% 於「應扣稅額逾 NT$2,000」（即給付額 <strong>≥ NT$20,010</strong>）時預扣。9B 另享全年 18 萬元免稅額（申報時適用）。</li>
+        <li><strong>50 兼職薪資</strong>：二代健保門檻連動基本工資（2026 年 <strong>NT$29,500</strong>／2025 年 <strong>NT$28,590</strong>）；非固定薪資所得稅 5% 門檻為 2026 年 <strong>NT$90,501</strong>／2025 年 <strong>NT$88,501</strong>。</li>
+        <li>本試算供參考，非居住者或特殊補助項目請以給付單位財務核定為準。</li>
+      </ul>
+      <h3 data-i18n="helpPrivacyTitle">零上傳隱私保證</h3>
+      <p data-i18n="helpPrivacyBody">所有金額計算、證件防盜浮水印合成、手寫簽名與 A4 PNG／PDF 匯出皆於您的瀏覽器本機端完成，零伺服器、零帳號。身分證與存摺圖片僅暫存於分頁記憶體，絕不寫入瀏覽器本機儲存空間，關閉分頁即清除。僅在您勾選「記住常用資料」時，文字欄位才會存於本機，且可隨時一鍵清除。</p>
+    </div>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>檢查更新並安裝</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="labor-receipt.html">
+      <span data-text="download">下載離線版 HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">歷史版本</summary>
+      <div class="current-version"><span data-text="pastCurrent">目前版本</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>顯示全部版本</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <p class="help-more"><a href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-i18n="moreTools">更多小工具</a></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+</body>
+</html>
