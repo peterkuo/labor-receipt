@@ -28,20 +28,22 @@
 - 發布：`node tools/publish.mjs`
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- Repo：`peterkuo/labor-receipt`（公開，分支 `main`，Pages 來源為 `main` 根目錄）
+- Repo：https://github.com/peterkuo/labor-receipt （公開，分支 `main`，Pages 來源為 `main` 根目錄，`https_enforced: true`）
+- English About 與 Website 已設定（Website：`https://peterkuo.github.io/labor-receipt/`）
 - 正式網址：https://peterkuo.github.io/labor-receipt/
-- 提交 SHA：（發布後補上）
+- `v001 · Beta` 發布提交 SHA：`a2fabb5b81dbdf05ffa0ff623f8459d7d9e35c8d`（`.github/workflows/verify.yml` 因目前 `gh` OAuth 權杖未含 `workflow` scope 故略過推送，改於本機執行 `node --test tools/verify.mjs` 驗證）
+- Pages 部署紀錄：`status: built`（`2026-12-25T09:21:10Z`），透過 GitHub Pages CDN IP（`185.199.108.153`）以標準 HTTPS 驗證回傳 HTTP 200，`version.js` 為 `const RELEASE = 'v001';`，首頁含 `零上傳勞報單`、`v001 · Beta`、`by TaiOne`（註：本機目前 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156` 導致直連逾時，非 GitHub Pages 故障）。
 
 ## 共用測試清單與公開目錄狀態
-- `catalog.local`：已登記 `labor-receipt` → `零上傳勞報單`（`--refresh` 回報 `fetch failed`，4417 清單服務目前未啟動）。
-- 公開目錄投遞箱 `directory-queue`：待 GitHub 建倉冷卻結束並完成 Pages HTTP 200 驗證後投遞。
+- `catalog.local`：已登記 `labor-receipt` → `零上傳勞報單`（`--refresh` 啟動中逾時未完成，待本機網路與 4417 服務恢復後可重刷）。
+- 公開目錄投遞箱 `directory-queue`：已投遞（`id: 24`, `status: pending`, `version: v001`, `url: https://peterkuo.github.io/labor-receipt/`, `sha: a2fabb5b81dbdf05ffa0ff623f8459d7d9e35c8d`），待總排程統一 `flush`。
 
 ## 已測項目與結果、實機待測項目
 - `node --test tools/verify.mjs`：PASS（20/20，含 2025/2026 9A/9B/50 邊界稅率、二代健保免扣、實領反推、中文大寫、身分證檢查碼、18 語系外框、單檔離線與安全隔離、GoatCounter 範圍、控點未遺漏檢查）。
 - `node ..\webapp-kit\tools\stability-lint.mjs labor-receipt`：PASS（0 error, 0 warn）。
 - `node ..\webapp-kit\tools\stability-smoke.mjs labor-receipt`：PASS（5/5 gates）。
 - 無頭 Edge CDP E2E 驗收（暫存腳本測完已刪）：PASS（桌機 `1280×800`／手機 `390×844`／阿拉伯文 RTL 無水平溢位、9A/50/免扣/實領反推、防盜浮水印影像合成與旋轉、手寫簽名繪製／撤銷與預覽連動、A4 PNG 匯出 321,151 bytes 檔頭驗證、乾淨分享網址 R053、摘要複製、`localStorage` 文字記憶與重整還原且不含影像、內嵌確認一鍵清除、`file://` `offline.html` 離線試算、0 筆 console.error／pageerror／失敗請求）。
-- 發布阻礙紀錄：2026-12-25T07:22Z 由 `antigravity-flip-score` 觸發 GitHub `createRepository` secondary rate limit 全域冷卻至 `2026-12-25T07:52:24.046Z`（`15:52:24 +08:00`），本專案嚴格遵守冷卻排程續辦。
+- 線上驗收：GitHub Pages `status: built` 且 CDN 直連驗證 HTTP 200（`v001 · Beta`）。
 - 實機待測：iPhone Safari / Android Chrome 主畫面安裝、拍照上傳 EXIF 方向確認、觸控手寫簽名手感與系統列印存 PDF。
 
 ## 已知限制與下一步
