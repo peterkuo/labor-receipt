@@ -262,7 +262,11 @@ async function exportReceiptPNG(state, calc, images) {
   ctx.fillText('服務期間', M + 775, y + descH / 2);
   setText(19, 400);
   ctx.textAlign = 'left';
-  const descLines = wrapTextLines(ctx, state.projectTitle || '（未填寫項目名稱）', 504).slice(0, 3);
+  const rawDescLines = wrapTextLines(ctx, state.projectTitle || '（未填寫項目名稱）', 504);
+  const descLines = rawDescLines.slice(0, 3);
+  if (rawDescLines.length > 3) {
+    descLines[2] = descLines[2].replace(/.$/, '…');
+  }
   const descStartY = y + descH / 2 - ((descLines.length - 1) * 24) / 2;
   descLines.forEach((ln, idx) => ctx.fillText(ln, M + 178, descStartY + idx * 24));
   setText(18, 400);
@@ -461,12 +465,17 @@ async function exportReceiptPNG(state, calc, images) {
   ctx.stroke();
   y += sigBoxH + 14;
 
-  // Notes footer
+  // Notes footer (wrapped up to 2 lines without horizontal squashing)
   if (state.notes) {
     setText(14, 400, muted);
     ctx.textAlign = 'left';
-    ctx.fillText(`備註：${state.notes}`, M, y + 8, CW);
-    y += 24;
+    const rawNoteLines = wrapTextLines(ctx, `備註：${state.notes}`, CW);
+    const noteLines = rawNoteLines.slice(0, 2);
+    if (rawNoteLines.length > 2) {
+      noteLines[1] = noteLines[1].replace(/.$/, '…');
+    }
+    noteLines.forEach((ln, idx) => ctx.fillText(ln, M, y + 6 + idx * 19));
+    y += noteLines.length * 19 + 8;
   }
   setText(13, 400, '#727874');
   ctx.textAlign = 'center';

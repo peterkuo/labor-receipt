@@ -2,7 +2,7 @@
 
 **Live site:** https://peterkuo.github.io/labor-receipt/
 **Public directory:** https://peterkuo.github.io/webApps/
-**Current version:** `v001 · Beta`
+**Current version:** `v002 · Beta`
 
 A 100% client-side, zero-upload Taiwan labor remuneration receipt (勞務報酬單) generator built for freelancers, lecturers, and part-time workers. All calculations, anti-theft watermarked ID/passbook image composition, handwritten signatures, and A4 exports run entirely inside your browser with zero servers, accounts, or external runtime CDNs.
 

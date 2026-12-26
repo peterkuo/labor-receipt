@@ -2,12 +2,12 @@
 
 ## 目標與使用情境
 - 台灣個人接案、講師、臨時工專用 100% 本機零上傳勞務報酬單生成器。
-- 預設繁體中文（台灣），支援英文介面切換（`v001 · Beta`）；A4 單據維持標準台灣會計繁中格式，可直接送交財務核銷。
+- 預設繁體中文（台灣），支援英文介面切換（`v002 · Beta`）；A4 單據維持標準台灣會計繁中格式，可直接送交財務核銷。
 
 ## 使用者已確認的偏好、專案例外及原因
 - **專案授權**：使用者授權一次完成建置、自動驗收、本機 Git、GitHub Pages 發布、`catalog.local` 登記、公開目錄佇列投遞與釋鎖。
 - **Beta 語言範圍例外**：依 `publishing.md` Beta 期規範與任務規格，表單主語言為 `zh-TW` 並附完整 `en` 介面翻譯；`locales.js` 外框／說明／歷史版本保留完整 18 語系。
-- **版號標記**：`version.js` 維持 `const RELEASE = 'v001';`，頁首低調顯示 `v001 · Beta` 與純文字 `by TaiOne`。
+- **版號標記**：`version.js` 維持 `const RELEASE = 'v002';`，頁首低調顯示 `v002 · Beta` 與純文字 `by TaiOne`。
 
 ## 檔案分工、資料保存、版本與快取機制
 - `index.html` / `style.css`：無印極簡暖紙風格、桌機雙欄即時預覽、手機雙分頁（填寫資料／A4 預覽與匯出）＋底部實領摘要條、`@media print` A4 列印樣式。
@@ -39,11 +39,14 @@
 - 公開目錄投遞箱 `directory-queue`：已投遞（`id: 24`, `status: pending`, `version: v001`, `url: https://peterkuo.github.io/labor-receipt/`, `sha: a2fabb5b81dbdf05ffa0ff623f8459d7d9e35c8d`），待總排程統一 `flush`。
 
 ## 已測項目與結果、實機待測項目
-- `node --test tools/verify.mjs`：PASS（20/20，含 2025/2026 9A/9B/50 邊界稅率、二代健保免扣、實領反推、中文大寫、身分證檢查碼、18 語系外框、單檔離線與安全隔離、GoatCounter 範圍、控點未遺漏檢查）。
-- `node ..\webapp-kit\tools\stability-lint.mjs labor-receipt`：PASS（0 error, 0 warn）。
-- `node ..\webapp-kit\tools\stability-smoke.mjs labor-receipt`：PASS（5/5 gates）。
-- 無頭 Edge CDP E2E 驗收（暫存腳本測完已刪）：PASS（桌機 `1280×800`／手機 `390×844`／阿拉伯文 RTL 無水平溢位、9A/50/免扣/實領反推、防盜浮水印影像合成與旋轉、手寫簽名繪製／撤銷與預覽連動、A4 PNG 匯出 321,151 bytes 檔頭驗證、乾淨分享網址 R053、摘要複製、`localStorage` 文字記憶與重整還原且不含影像、內嵌確認一鍵清除、`file://` `offline.html` 離線試算、0 筆 console.error／pageerror／失敗請求）。
-- 線上驗收：GitHub Pages `status: built` 且 CDN 直連驗證 HTTP 200（`v001 · Beta`）。
+- **2026-12-26 `v002 · Beta` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕**：
+  - 桌機 `.paper-stage` 加入視口高度上限與獨立捲動（`max-height: calc(100dvh - 102px); overflow-y: auto;`），筆電 `1280×800` 不再裁切底部存摺與簽名槽；`@media print` 與手機版維持展開無裁切。
+  - 手寫簽名 `pointermove` 改為增量線段繪製，延後至 `pointerup`／`pointercancel` 才執行 `toDataURL` 與預覽同步，消除簽名掉幀。
+  - 頂部 `#language`（Beta 期僅顯示完整支援之 `zh-TW` / `en`）與匯出列 `#btnShare`（R053）收進「？」說明視窗頂端，補齊全表單英文 `data-i18n-placeholder`，弱化 `.privacy-chip` 非按鈕視覺並改寫口語化記憶體提示。
+  - Card 2 重組：`#receiptNo` 移回上方案件區、低頻選填（戶名／備註）收折、已記憶個資支援折疊摘要列與一鍵展開；拆分「開新單據（保留個資，支援 5 秒 Toast Undo）」與「清除本機個資（內嵌二次確認）」；Toast 升級 Top Layer Popover（R098）；變更稅別／年度／免扣／金額時自動清除過期 `#reverseHint`。
+  - `canvas-export.js` 長備註改為自動換行（最多 2 行加省略號）且長領款項目超 3 行補省略號，避免文字水平壓扁。
+  - 已重建 `offline.html`；`node --test tools/verify.mjs` PASS (20/20)、`stability-lint` PASS (0 error, 0 warn)、`stability-smoke` PASS (5/5 gates)。
+- `v001 · Beta` 基線：無頭 Edge CDP E2E 驗收通過；線上 GitHub Pages `status: built`。
 - 實機待測：iPhone Safari / Android Chrome 主畫面安裝、拍照上傳 EXIF 方向確認、觸控手寫簽名手感與系統列印存 PDF。
 
 ## 已知限制與下一步

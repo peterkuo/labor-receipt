@@ -39,7 +39,7 @@
         </span>
         <strong class="brand-title" data-i18n="appTitle">零上傳勞報單</strong>
         <span class="version-meta" dir="ltr">
-          <small id="version">v001 · Beta</small>
+          <small id="version">v002 · Beta</small>
           <span class="byline">by TaiOne</span>
         </span>
       </div>
@@ -51,7 +51,6 @@
           </svg>
           <span data-i18n="zeroUpload">100% 本機零上傳</span>
         </span>
-        <select id="language" aria-label="語言"></select>
         <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/>
@@ -118,7 +117,7 @@
           <div id="reversePanel" class="reverse-panel" hidden>
             <label for="targetNet" class="field-label" data-i18n="targetNetLabel">希望實領金額（NT$）</label>
             <div class="reverse-row">
-              <input id="targetNet" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 30000">
+              <input id="targetNet" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 30000" data-i18n-placeholder="phTargetNet">
               <button id="applyReverse" type="button" class="btn-secondary" data-i18n="applyReverseBtn">反推應領</button>
             </div>
             <small id="reverseHint" class="field-hint"></small>
@@ -168,11 +167,11 @@
           <div class="grid-2">
             <div class="field col-span-2">
               <label for="projectTitle" class="field-label" data-i18n="projectLabel">領款項目／專案名稱</label>
-              <input id="projectTitle" type="text" placeholder="例如：品牌視覺設計外包費用／專題講座鐘點費">
+              <input id="projectTitle" type="text" placeholder="例如：品牌視覺設計外包費用／專題講座鐘點費" data-i18n-placeholder="phProjectTitle">
             </div>
             <div class="field">
               <label for="servicePeriod" class="field-label" data-i18n="periodLabel">服務期間</label>
-              <input id="servicePeriod" type="text" placeholder="例如：2026/12/01–12/25">
+              <input id="servicePeriod" type="text" placeholder="例如：2026/12/01–12/25" data-i18n-placeholder="phServicePeriod">
             </div>
             <div class="field">
               <label for="payDate" class="field-label" data-i18n="payDateLabel">填表／簽署日期</label>
@@ -180,56 +179,70 @@
             </div>
             <div class="field">
               <label for="payerName" class="field-label" data-i18n="payerNameLabel">給付單位名稱</label>
-              <input id="payerName" type="text" placeholder="公司／單位全銜">
+              <input id="payerName" type="text" placeholder="公司／單位全銜" data-i18n-placeholder="phPayerName">
             </div>
             <div class="field">
               <label for="payerTaxId" class="field-label" data-i18n="payerTaxIdLabel">統一編號（選填）</label>
-              <input id="payerTaxId" type="text" inputmode="numeric" maxlength="8" placeholder="8 碼統編">
+              <input id="payerTaxId" type="text" inputmode="numeric" maxlength="8" placeholder="8 碼統編" data-i18n-placeholder="phPayerTaxId">
+            </div>
+            <div class="field col-span-2">
+              <label for="receiptNo" class="field-label" data-i18n="receiptNoLabel">單據編號（選填）</label>
+              <input id="receiptNo" type="text" placeholder="例如：LR-2026-001" data-i18n-placeholder="phReceiptNo">
             </div>
           </div>
 
           <hr class="hairline">
 
-          <div class="grid-2">
+          <div id="profileSummaryBar" class="profile-summary-bar" hidden>
+            <div class="profile-summary-meta">
+              <span class="profile-summary-badge" data-i18n="savedProfileBadge">已帶入常用個資</span>
+              <strong id="profileSummaryText" class="profile-summary-text">—</strong>
+            </div>
+            <button id="toggleProfileEdit" type="button" class="btn-secondary btn-compact" data-i18n="expandProfileBtn">展開修改</button>
+          </div>
+
+          <div id="payeeProfileFields" class="grid-2">
             <div class="field">
               <label for="payeeName" class="field-label" data-i18n="payeeNameLabel">領款人姓名</label>
-              <input id="payeeName" type="text" autocomplete="name" placeholder="真實姓名">
+              <input id="payeeName" type="text" autocomplete="name" placeholder="真實姓名" data-i18n-placeholder="phPayeeName">
             </div>
             <div class="field">
               <label for="payeeId" class="field-label" data-i18n="payeeIdLabel">身分證字號／居留證號</label>
-              <input id="payeeId" type="text" maxlength="10" placeholder="A123456789">
+              <input id="payeeId" type="text" maxlength="10" placeholder="A123456789" data-i18n-placeholder="phPayeeId">
               <small id="payeeIdHint" class="field-hint"></small>
             </div>
             <div class="field">
               <label for="payeePhone" class="field-label" data-i18n="payeePhoneLabel">聯絡電話</label>
-              <input id="payeePhone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx">
-            </div>
-            <div class="field">
-              <label for="receiptNo" class="field-label" data-i18n="receiptNoLabel">單據編號（選填）</label>
-              <input id="receiptNo" type="text" placeholder="例如：LR-2026-001">
-            </div>
-            <div class="field col-span-2">
-              <label for="payeeAddress" class="field-label" data-i18n="payeeAddressLabel">戶籍／通訊地址</label>
-              <input id="payeeAddress" type="text" autocomplete="street-address" placeholder="扣繳憑單寄送地址">
+              <input id="payeePhone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" data-i18n-placeholder="phPayeePhone">
             </div>
             <div class="field">
               <label for="bankName" class="field-label" data-i18n="bankNameLabel">匯款銀行與分行</label>
-              <input id="bankName" type="text" list="twBankList" placeholder="例如：808 玉山商業銀行">
+              <input id="bankName" type="text" list="twBankList" placeholder="例如：808 玉山商業銀行" data-i18n-placeholder="phBankName">
               <datalist id="twBankList"></datalist>
             </div>
-            <div class="field">
+            <div class="field col-span-2">
               <label for="bankAccount" class="field-label" data-i18n="bankAccountLabel">匯款帳號</label>
-              <input id="bankAccount" type="text" inputmode="numeric" placeholder="純數字帳號">
+              <input id="bankAccount" type="text" inputmode="numeric" placeholder="純數字帳號" data-i18n-placeholder="phBankAccount">
             </div>
-            <div class="field">
-              <label for="bankAccountName" class="field-label" data-i18n="bankAccountNameLabel">戶名（留空同領款人）</label>
-              <input id="bankAccountName" type="text" placeholder="與存摺封面相同">
-            </div>
-            <div class="field">
-              <label for="notes" class="field-label" data-i18n="notesLabel">備註（選填）</label>
-              <input id="notes" type="text" placeholder="其他補充說明">
+            <div class="field col-span-2">
+              <label for="payeeAddress" class="field-label" data-i18n="payeeAddressLabel">戶籍／通訊地址</label>
+              <input id="payeeAddress" type="text" autocomplete="street-address" placeholder="扣繳憑單寄送地址" data-i18n-placeholder="phPayeeAddress">
             </div>
           </div>
+
+          <details id="moreOptionalFields" class="optional-details">
+            <summary data-i18n="moreOptionalSummary">更多選填欄位（戶名／備註）</summary>
+            <div class="grid-2 optional-grid">
+              <div class="field">
+                <label for="bankAccountName" class="field-label" data-i18n="bankAccountNameLabel">戶名（留空同領款人）</label>
+                <input id="bankAccountName" type="text" placeholder="與存摺封面相同" data-i18n-placeholder="phBankAccountName">
+              </div>
+              <div class="field">
+                <label for="notes" class="field-label" data-i18n="notesLabel">備註（選填）</label>
+                <input id="notes" type="text" placeholder="其他補充說明" data-i18n-placeholder="phNotes">
+              </div>
+            </div>
+          </details>
 
           <div class="profile-bar">
             <label class="check-row compact">
@@ -237,8 +250,11 @@
               <span data-i18n="rememberLabel">記住我的常用個人資料（僅存此瀏覽器本機）</span>
             </label>
             <div class="profile-actions">
+              <button id="newReceiptBtn" type="button" class="btn-secondary btn-compact" data-i18n="newReceiptBtn">
+                開新單據（保留個資）
+              </button>
               <button id="clearPersonalBtn" type="button" class="btn-danger-ghost" data-i18n="clearPersonalBtn">
-                一鍵清除個資
+                清除本機個資
               </button>
               <div id="clearConfirmBox" class="confirm-inline" hidden>
                 <span data-i18n="clearConfirmText">清除本機已存資料與目前表單？</span>
@@ -253,13 +269,13 @@
         <article class="card">
           <div class="card-head">
             <h2 class="card-title" data-i18n="secAttach">證件與存摺附件（防盜浮水印）</h2>
-            <span class="mini-note" data-i18n="memOnlyNote">僅留記憶體，不寫入硬碟</span>
+            <span class="mini-note" data-i18n="memOnlyNote">僅暫存此頁，關閉即清除</span>
           </div>
 
           <div class="watermark-controls">
             <div class="field">
               <label for="watermarkText" class="field-label" data-i18n="watermarkTextLabel">浮水印文字</label>
-              <input id="watermarkText" type="text" placeholder="僅供 XX 公司請款使用">
+              <input id="watermarkText" type="text" placeholder="僅供 XX 公司請款使用" data-i18n-placeholder="phWatermarkText">
             </div>
             <div class="wm-options">
               <label class="check-row compact">
@@ -380,15 +396,6 @@
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
             <span data-i18n="btnCopy">複製摘要</span>
-          </button>
-          <button id="btnShare" type="button" class="btn-ghost-icon" data-i18n-title="shareTip" title="僅分享本工具網址，不含任何個人資料">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="18" cy="5" r="2.5"/>
-              <circle cx="6" cy="12" r="2.5"/>
-              <circle cx="18" cy="19" r="2.5"/>
-              <path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/>
-            </svg>
-            <span data-i18n="btnShare">分享</span>
           </button>
         </div>
 
@@ -559,8 +566,11 @@
     </div>
   </div>
 
-  <!-- Toast (non-layout-shifting) -->
-  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+  <!-- Toast (Top Layer via Popover API, non-layout-shifting) -->
+  <div id="toast" class="toast no-print" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo" hidden data-i18n="toastUndo">復原</button>
+  </div>
 
   <!-- Help Dialog (preserves all webapp-kit install, offline, history & license hooks) -->
   <dialog aria-labelledby="guide">
@@ -568,6 +578,21 @@
       <h2 id="guide" data-text="help">使用說明</h2>
       <button id="close" aria-label="關閉" class="icon-btn">×</button>
     </form>
+    <div class="help-quick-bar">
+      <button id="btnShare" type="button" class="btn-secondary help-share-btn" data-i18n-title="shareTip" title="僅分享本工具網址，不含任何個人資料">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5"/>
+          <circle cx="6" cy="12" r="2.5"/>
+          <circle cx="18" cy="19" r="2.5"/>
+          <path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/>
+        </svg>
+        <span data-i18n="btnShareRecommend">推薦這個零上傳工具給朋友</span>
+      </button>
+      <div class="help-lang-row">
+        <label for="language" data-text="language">語言</label>
+        <select id="language" aria-label="語言"></select>
+      </div>
+    </div>
     <div class="help-section">
       <h3 data-i18n="helpTaxTitle">台灣稅務試算規則（境內居住者）</h3>
       <ul class="help-list">

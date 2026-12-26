@@ -128,13 +128,12 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
+  padding: 2px 4px;
   color: var(--accent);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
+  opacity: 0.88;
 }
 
 /* Buttons & Inputs */
@@ -173,10 +172,16 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 #language {
-  min-width: 112px;
-  max-width: 165px;
+  min-width: 132px;
+  max-width: 210px;
   padding: 0 10px;
   font-size: 0.9rem;
+}
+
+.btn-compact {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.86rem;
 }
 
 .compact-select {
@@ -543,6 +548,73 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 }
 
 /* Profile save & clear */
+.profile-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+  margin-bottom: 10px;
+}
+.profile-summary-bar[hidden] { display: none; }
+.profile-summary-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.profile-summary-badge {
+  font-size: 0.74rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.profile-summary-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#payeeProfileFields[hidden] { display: none; }
+
+.optional-details {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+  padding: 0 12px;
+}
+.optional-details summary {
+  padding: 10px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.optional-details summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-inline-end: 6px;
+  transition: transform 0.14s ease;
+}
+.optional-details[open] summary::before {
+  transform: rotate(90deg);
+}
+.optional-details[open] {
+  padding-bottom: 12px;
+}
+.optional-grid {
+  padding-top: 4px;
+}
+
 .profile-bar {
   margin-top: 14px;
   padding-top: 12px;
@@ -726,6 +798,10 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100dvh - 102px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 /* Authentic A4 Sheet Preview */
@@ -933,6 +1009,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   margin-top: 6px;
   font-size: 0.82em;
   color: #4f5551;
+  overflow-wrap: anywhere;
 }
 .sheet-notes[hidden] { display: none; }
 .sheet-footer {
@@ -946,23 +1023,45 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 /* Mobile sticky summary bar */
 .mobile-bar { display: none; }
 
-/* Toast */
+/* Toast (Top Layer via Popover API) */
 .toast {
   position: fixed;
+  inset: auto;
   left: 50%;
   bottom: max(22px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  border: 0;
   padding: 10px 18px;
   border-radius: 999px;
   background: #232624;
   color: #fff;
   font-size: 0.88rem;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
   z-index: 60;
   max-width: calc(100vw - 32px);
   text-align: center;
 }
 .toast[hidden] { display: none; }
+.toast-undo {
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+.toast-undo[hidden] { display: none; }
 
 /* Help Dialog */
 dialog {
@@ -984,6 +1083,36 @@ dialog::backdrop { background: rgba(35, 38, 36, 0.42); }
   margin-bottom: 12px;
 }
 .dialog-head h2 { margin: 0; font-size: 1.15rem; }
+.help-quick-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+}
+.help-share-btn {
+  width: 100%;
+  justify-content: center;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: 600;
+}
+.help-share-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
 .help-section h3 { margin: 14px 0 6px; font-size: 0.94rem; }
 .help-list { margin: 0; padding-inline-start: 18px; font-size: 0.88rem; line-height: 1.6; }
 .help-list li { margin-bottom: 6px; }
@@ -1049,7 +1178,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     font-size: clamp(7.2px, 2.3vw, 11.2px);
     min-width: 0;
   }
-  .paper-stage { padding: 8px; }
+  .paper-stage {
+    padding: 8px;
+    max-height: none;
+    overflow-y: visible;
+  }
   .grid-2 { grid-template-columns: 1fr; }
   .upload-grid { grid-template-columns: 1fr 1fr; }
   .privacy-chip { display: none; }
@@ -1107,6 +1240,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     position: static !important;
     width: 100% !important;
     max-width: none !important;
+    max-height: none !important;
     padding: 0 !important;
     margin: 0 !important;
     border: 0 !important;
@@ -1142,7 +1276,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         </span>
         <strong class="brand-title" data-i18n="appTitle">零上傳勞報單</strong>
         <span class="version-meta" dir="ltr">
-          <small id="version">v001 · Beta</small>
+          <small id="version">v002 · Beta</small>
           <span class="byline">by TaiOne</span>
         </span>
       </div>
@@ -1154,7 +1288,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           </svg>
           <span data-i18n="zeroUpload">100% 本機零上傳</span>
         </span>
-        <select id="language" aria-label="語言"></select>
         <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/>
@@ -1221,7 +1354,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <div id="reversePanel" class="reverse-panel" hidden>
             <label for="targetNet" class="field-label" data-i18n="targetNetLabel">希望實領金額（NT$）</label>
             <div class="reverse-row">
-              <input id="targetNet" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 30000">
+              <input id="targetNet" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 30000" data-i18n-placeholder="phTargetNet">
               <button id="applyReverse" type="button" class="btn-secondary" data-i18n="applyReverseBtn">反推應領</button>
             </div>
             <small id="reverseHint" class="field-hint"></small>
@@ -1271,11 +1404,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
           <div class="grid-2">
             <div class="field col-span-2">
               <label for="projectTitle" class="field-label" data-i18n="projectLabel">領款項目／專案名稱</label>
-              <input id="projectTitle" type="text" placeholder="例如：品牌視覺設計外包費用／專題講座鐘點費">
+              <input id="projectTitle" type="text" placeholder="例如：品牌視覺設計外包費用／專題講座鐘點費" data-i18n-placeholder="phProjectTitle">
             </div>
             <div class="field">
               <label for="servicePeriod" class="field-label" data-i18n="periodLabel">服務期間</label>
-              <input id="servicePeriod" type="text" placeholder="例如：2026/12/01–12/25">
+              <input id="servicePeriod" type="text" placeholder="例如：2026/12/01–12/25" data-i18n-placeholder="phServicePeriod">
             </div>
             <div class="field">
               <label for="payDate" class="field-label" data-i18n="payDateLabel">填表／簽署日期</label>
@@ -1283,56 +1416,70 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             </div>
             <div class="field">
               <label for="payerName" class="field-label" data-i18n="payerNameLabel">給付單位名稱</label>
-              <input id="payerName" type="text" placeholder="公司／單位全銜">
+              <input id="payerName" type="text" placeholder="公司／單位全銜" data-i18n-placeholder="phPayerName">
             </div>
             <div class="field">
               <label for="payerTaxId" class="field-label" data-i18n="payerTaxIdLabel">統一編號（選填）</label>
-              <input id="payerTaxId" type="text" inputmode="numeric" maxlength="8" placeholder="8 碼統編">
+              <input id="payerTaxId" type="text" inputmode="numeric" maxlength="8" placeholder="8 碼統編" data-i18n-placeholder="phPayerTaxId">
+            </div>
+            <div class="field col-span-2">
+              <label for="receiptNo" class="field-label" data-i18n="receiptNoLabel">單據編號（選填）</label>
+              <input id="receiptNo" type="text" placeholder="例如：LR-2026-001" data-i18n-placeholder="phReceiptNo">
             </div>
           </div>
 
           <hr class="hairline">
 
-          <div class="grid-2">
+          <div id="profileSummaryBar" class="profile-summary-bar" hidden>
+            <div class="profile-summary-meta">
+              <span class="profile-summary-badge" data-i18n="savedProfileBadge">已帶入常用個資</span>
+              <strong id="profileSummaryText" class="profile-summary-text">—</strong>
+            </div>
+            <button id="toggleProfileEdit" type="button" class="btn-secondary btn-compact" data-i18n="expandProfileBtn">展開修改</button>
+          </div>
+
+          <div id="payeeProfileFields" class="grid-2">
             <div class="field">
               <label for="payeeName" class="field-label" data-i18n="payeeNameLabel">領款人姓名</label>
-              <input id="payeeName" type="text" autocomplete="name" placeholder="真實姓名">
+              <input id="payeeName" type="text" autocomplete="name" placeholder="真實姓名" data-i18n-placeholder="phPayeeName">
             </div>
             <div class="field">
               <label for="payeeId" class="field-label" data-i18n="payeeIdLabel">身分證字號／居留證號</label>
-              <input id="payeeId" type="text" maxlength="10" placeholder="A123456789">
+              <input id="payeeId" type="text" maxlength="10" placeholder="A123456789" data-i18n-placeholder="phPayeeId">
               <small id="payeeIdHint" class="field-hint"></small>
             </div>
             <div class="field">
               <label for="payeePhone" class="field-label" data-i18n="payeePhoneLabel">聯絡電話</label>
-              <input id="payeePhone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx">
-            </div>
-            <div class="field">
-              <label for="receiptNo" class="field-label" data-i18n="receiptNoLabel">單據編號（選填）</label>
-              <input id="receiptNo" type="text" placeholder="例如：LR-2026-001">
-            </div>
-            <div class="field col-span-2">
-              <label for="payeeAddress" class="field-label" data-i18n="payeeAddressLabel">戶籍／通訊地址</label>
-              <input id="payeeAddress" type="text" autocomplete="street-address" placeholder="扣繳憑單寄送地址">
+              <input id="payeePhone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" data-i18n-placeholder="phPayeePhone">
             </div>
             <div class="field">
               <label for="bankName" class="field-label" data-i18n="bankNameLabel">匯款銀行與分行</label>
-              <input id="bankName" type="text" list="twBankList" placeholder="例如：808 玉山商業銀行">
+              <input id="bankName" type="text" list="twBankList" placeholder="例如：808 玉山商業銀行" data-i18n-placeholder="phBankName">
               <datalist id="twBankList"></datalist>
             </div>
-            <div class="field">
+            <div class="field col-span-2">
               <label for="bankAccount" class="field-label" data-i18n="bankAccountLabel">匯款帳號</label>
-              <input id="bankAccount" type="text" inputmode="numeric" placeholder="純數字帳號">
+              <input id="bankAccount" type="text" inputmode="numeric" placeholder="純數字帳號" data-i18n-placeholder="phBankAccount">
             </div>
-            <div class="field">
-              <label for="bankAccountName" class="field-label" data-i18n="bankAccountNameLabel">戶名（留空同領款人）</label>
-              <input id="bankAccountName" type="text" placeholder="與存摺封面相同">
-            </div>
-            <div class="field">
-              <label for="notes" class="field-label" data-i18n="notesLabel">備註（選填）</label>
-              <input id="notes" type="text" placeholder="其他補充說明">
+            <div class="field col-span-2">
+              <label for="payeeAddress" class="field-label" data-i18n="payeeAddressLabel">戶籍／通訊地址</label>
+              <input id="payeeAddress" type="text" autocomplete="street-address" placeholder="扣繳憑單寄送地址" data-i18n-placeholder="phPayeeAddress">
             </div>
           </div>
+
+          <details id="moreOptionalFields" class="optional-details">
+            <summary data-i18n="moreOptionalSummary">更多選填欄位（戶名／備註）</summary>
+            <div class="grid-2 optional-grid">
+              <div class="field">
+                <label for="bankAccountName" class="field-label" data-i18n="bankAccountNameLabel">戶名（留空同領款人）</label>
+                <input id="bankAccountName" type="text" placeholder="與存摺封面相同" data-i18n-placeholder="phBankAccountName">
+              </div>
+              <div class="field">
+                <label for="notes" class="field-label" data-i18n="notesLabel">備註（選填）</label>
+                <input id="notes" type="text" placeholder="其他補充說明" data-i18n-placeholder="phNotes">
+              </div>
+            </div>
+          </details>
 
           <div class="profile-bar">
             <label class="check-row compact">
@@ -1340,8 +1487,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <span data-i18n="rememberLabel">記住我的常用個人資料（僅存此瀏覽器本機）</span>
             </label>
             <div class="profile-actions">
+              <button id="newReceiptBtn" type="button" class="btn-secondary btn-compact" data-i18n="newReceiptBtn">
+                開新單據（保留個資）
+              </button>
               <button id="clearPersonalBtn" type="button" class="btn-danger-ghost" data-i18n="clearPersonalBtn">
-                一鍵清除個資
+                清除本機個資
               </button>
               <div id="clearConfirmBox" class="confirm-inline" hidden>
                 <span data-i18n="clearConfirmText">清除本機已存資料與目前表單？</span>
@@ -1356,13 +1506,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
         <article class="card">
           <div class="card-head">
             <h2 class="card-title" data-i18n="secAttach">證件與存摺附件（防盜浮水印）</h2>
-            <span class="mini-note" data-i18n="memOnlyNote">僅留記憶體，不寫入硬碟</span>
+            <span class="mini-note" data-i18n="memOnlyNote">僅暫存此頁，關閉即清除</span>
           </div>
 
           <div class="watermark-controls">
             <div class="field">
               <label for="watermarkText" class="field-label" data-i18n="watermarkTextLabel">浮水印文字</label>
-              <input id="watermarkText" type="text" placeholder="僅供 XX 公司請款使用">
+              <input id="watermarkText" type="text" placeholder="僅供 XX 公司請款使用" data-i18n-placeholder="phWatermarkText">
             </div>
             <div class="wm-options">
               <label class="check-row compact">
@@ -1483,15 +1633,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
             <span data-i18n="btnCopy">複製摘要</span>
-          </button>
-          <button id="btnShare" type="button" class="btn-ghost-icon" data-i18n-title="shareTip" title="僅分享本工具網址，不含任何個人資料">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="18" cy="5" r="2.5"/>
-              <circle cx="6" cy="12" r="2.5"/>
-              <circle cx="18" cy="19" r="2.5"/>
-              <path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/>
-            </svg>
-            <span data-i18n="btnShare">分享</span>
           </button>
         </div>
 
@@ -1662,8 +1803,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     </div>
   </div>
 
-  <!-- Toast (non-layout-shifting) -->
-  <div id="toast" class="toast no-print" role="status" aria-live="polite" hidden></div>
+  <!-- Toast (Top Layer via Popover API, non-layout-shifting) -->
+  <div id="toast" class="toast no-print" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo" hidden data-i18n="toastUndo">復原</button>
+  </div>
 
   <!-- Help Dialog (preserves all webapp-kit install, offline, history & license hooks) -->
   <dialog aria-labelledby="guide">
@@ -1671,6 +1815,21 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       <h2 id="guide" data-text="help">使用說明</h2>
       <button id="close" aria-label="關閉" class="icon-btn">×</button>
     </form>
+    <div class="help-quick-bar">
+      <button id="btnShare" type="button" class="btn-secondary help-share-btn" data-i18n-title="shareTip" title="僅分享本工具網址，不含任何個人資料">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5"/>
+          <circle cx="6" cy="12" r="2.5"/>
+          <circle cx="18" cy="19" r="2.5"/>
+          <path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/>
+        </svg>
+        <span data-i18n="btnShareRecommend">推薦這個零上傳工具給朋友</span>
+      </button>
+      <div class="help-lang-row">
+        <label for="language" data-text="language">語言</label>
+        <select id="language" aria-label="語言"></select>
+      </div>
+    </div>
     <div class="help-section">
       <h3 data-i18n="helpTaxTitle">台灣稅務試算規則（境內居住者）</h3>
       <ul class="help-list">
@@ -1708,7 +1867,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -2785,7 +2944,11 @@ async function exportReceiptPNG(state, calc, images) {
   ctx.fillText('服務期間', M + 775, y + descH / 2);
   setText(19, 400);
   ctx.textAlign = 'left';
-  const descLines = wrapTextLines(ctx, state.projectTitle || '（未填寫項目名稱）', 504).slice(0, 3);
+  const rawDescLines = wrapTextLines(ctx, state.projectTitle || '（未填寫項目名稱）', 504);
+  const descLines = rawDescLines.slice(0, 3);
+  if (rawDescLines.length > 3) {
+    descLines[2] = descLines[2].replace(/.$/, '…');
+  }
   const descStartY = y + descH / 2 - ((descLines.length - 1) * 24) / 2;
   descLines.forEach((ln, idx) => ctx.fillText(ln, M + 178, descStartY + idx * 24));
   setText(18, 400);
@@ -2984,12 +3147,17 @@ async function exportReceiptPNG(state, calc, images) {
   ctx.stroke();
   y += sigBoxH + 14;
 
-  // Notes footer
+  // Notes footer (wrapped up to 2 lines without horizontal squashing)
   if (state.notes) {
     setText(14, 400, muted);
     ctx.textAlign = 'left';
-    ctx.fillText(`備註：${state.notes}`, M, y + 8, CW);
-    y += 24;
+    const rawNoteLines = wrapTextLines(ctx, `備註：${state.notes}`, CW);
+    const noteLines = rawNoteLines.slice(0, 2);
+    if (rawNoteLines.length > 2) {
+      noteLines[1] = noteLines[1].replace(/.$/, '…');
+    }
+    noteLines.forEach((ln, idx) => ctx.fillText(ln, M, y + 6 + idx * 19));
+    y += noteLines.length * 19 + 8;
   }
   setText(13, 400, '#727874');
   ctx.textAlign = 'center';
@@ -3054,12 +3222,17 @@ const appI18n = {
     bankAccountNameLabel: '戶名（留空同領款人）',
     notesLabel: '備註（選填）',
     rememberLabel: '記住我的常用個人資料（僅存此瀏覽器本機）',
-    clearPersonalBtn: '一鍵清除個資',
+    savedProfileBadge: '已帶入常用個資',
+    expandProfileBtn: '展開修改',
+    collapseProfileBtn: '收合個資',
+    moreOptionalSummary: '更多選填欄位（戶名／備註）',
+    newReceiptBtn: '開新單據（保留個資）',
+    clearPersonalBtn: '清除本機個資',
     clearConfirmText: '清除本機已存資料與目前表單？',
     confirmYes: '確認清除',
     cancel: '取消',
     secAttach: '證件與存摺附件（防盜浮水印）',
-    memOnlyNote: '僅留記憶體，不寫入硬碟',
+    memOnlyNote: '僅暫存此頁，關閉即清除',
     watermarkTextLabel: '浮水印文字',
     watermarkEnableLabel: '自動加上浮水印',
     wmTile: '斜紋滿版',
@@ -3080,6 +3253,7 @@ const appI18n = {
     btnPng: '匯出 A4 PNG',
     btnCopy: '複製摘要',
     btnShare: '分享',
+    btnShareRecommend: '推薦這個零上傳工具給朋友',
     shareTip: '僅分享本工具網址，不含任何個人資料',
     mobilePreviewBtn: '預覽並匯出',
     helpTaxTitle: '台灣稅務試算規則（境內居住者）',
@@ -3087,6 +3261,9 @@ const appI18n = {
     helpPrivacyBody: '所有金額計算、證件防盜浮水印合成、手寫簽名與 A4 PNG／PDF 匯出皆於您的瀏覽器本機端完成，零伺服器、零帳號。身分證與存摺圖片僅暫存於分頁記憶體，絕不寫入瀏覽器本機儲存空間，關閉分頁即清除。僅在您勾選「記住常用資料」時，文字欄位才會存於本機，且可隨時一鍵清除。',
     moreTools: '更多小工具',
     toastSavedProfile: '已於本機記住常用資料',
+    toastNewReceipt: '已開新單據（保留常用個資）',
+    toastUndo: '復原',
+    toastUndone: '已復原上一份單據',
     toastCleared: '已清除所有本機個資與表單',
     toastPngOk: '已匯出 A4 PNG 圖片',
     toastPngFail: 'PNG 匯出失敗，請重試',
@@ -3099,7 +3276,22 @@ const appI18n = {
     idWarn: '檢查碼可能不同（居留證／特殊證號仍可使用）',
     reverseDone: '已回推最小應領金額',
     wmDefault: '僅供請款使用',
-    wmForPayer: '僅供 {payer} 請款使用'
+    wmForPayer: '僅供 {payer} 請款使用',
+    phTargetNet: '例如 30000',
+    phProjectTitle: '例如：品牌視覺設計外包費用／專題講座鐘點費',
+    phServicePeriod: '例如：2026/12/01–12/25',
+    phPayerName: '公司／單位全銜',
+    phPayerTaxId: '8 碼統編',
+    phReceiptNo: '例如：LR-2026-001',
+    phPayeeName: '真實姓名',
+    phPayeeId: 'A123456789',
+    phPayeePhone: '09xx-xxx-xxx',
+    phBankName: '例如：808 玉山商業銀行',
+    phBankAccount: '純數字帳號',
+    phPayeeAddress: '扣繳憑單寄送地址',
+    phBankAccountName: '與存摺封面相同',
+    phNotes: '其他補充說明',
+    phWatermarkText: '僅供 XX 公司請款使用'
   },
   en: {
     appTitle: 'Labor Receipt',
@@ -3137,12 +3329,17 @@ const appI18n = {
     bankAccountNameLabel: 'Account Holder (if different)',
     notesLabel: 'Notes (optional)',
     rememberLabel: 'Remember my personal details on this device only',
-    clearPersonalBtn: 'Clear Personal Data',
+    savedProfileBadge: 'Saved profile loaded',
+    expandProfileBtn: 'Edit Profile',
+    collapseProfileBtn: 'Collapse',
+    moreOptionalSummary: 'More optional fields (Account Holder / Notes)',
+    newReceiptBtn: 'New Receipt (Keep Profile)',
+    clearPersonalBtn: 'Clear Local Profile',
     clearConfirmText: 'Clear saved local data and current form?',
     confirmYes: 'Clear Now',
     cancel: 'Cancel',
     secAttach: 'ID & Passbook Attachments (Watermarked)',
-    memOnlyNote: 'Memory only · never persisted',
+    memOnlyNote: 'Cleared when tab closes · never saved',
     watermarkTextLabel: 'Watermark Text',
     watermarkEnableLabel: 'Apply anti-theft watermark',
     wmTile: 'Tiled Diagonal',
@@ -3163,6 +3360,7 @@ const appI18n = {
     btnPng: 'Export A4 PNG',
     btnCopy: 'Copy Summary',
     btnShare: 'Share',
+    btnShareRecommend: 'Recommend this zero-upload tool',
     shareTip: 'Shares the clean tool link only — no personal data',
     mobilePreviewBtn: 'Preview & Export',
     helpTaxTitle: 'Taiwan Withholding Rules (Residents)',
@@ -3170,6 +3368,9 @@ const appI18n = {
     helpPrivacyBody: 'All calculations, watermarked images, signatures, and A4 exports run locally in your browser with no server or account. ID/passbook photos stay in tab memory only (never saved to browser storage). Text fields are only stored locally if you opt in.',
     moreTools: 'More Tools',
     toastSavedProfile: 'Saved personal details locally',
+    toastNewReceipt: 'Started new receipt (personal details kept)',
+    toastUndo: 'Undo',
+    toastUndone: 'Restored previous receipt',
     toastCleared: 'Cleared all saved personal data and form',
     toastPngOk: 'Exported A4 PNG',
     toastPngFail: 'PNG export failed. Please retry.',
@@ -3182,7 +3383,22 @@ const appI18n = {
     idWarn: 'Checksum differs (ARC or special ID is still allowed)',
     reverseDone: 'Calculated minimum gross amount',
     wmDefault: 'For payment verification only',
-    wmForPayer: 'For {payer} payment only'
+    wmForPayer: 'For {payer} payment only',
+    phTargetNet: 'e.g. 30000',
+    phProjectTitle: 'e.g. Brand Design / Guest Lecture Fee',
+    phServicePeriod: 'e.g. 2026/12/01–12/25',
+    phPayerName: 'Company / Organization name',
+    phPayerTaxId: '8-digit Tax ID',
+    phReceiptNo: 'e.g. LR-2026-001',
+    phPayeeName: 'Full legal name',
+    phPayeeId: 'A123456789',
+    phPayeePhone: '09xx-xxx-xxx',
+    phBankName: 'e.g. 808 E.SUN Bank',
+    phBankAccount: 'Account digits only',
+    phPayeeAddress: 'Mailing / tax slip address',
+    phBankAccountName: 'Match passbook cover',
+    phNotes: 'Additional notes',
+    phWatermarkText: 'For Company X payment only'
   }
 };
 
@@ -3230,7 +3446,9 @@ const rotations = { idFront: 0, idBack: 0, passbook: 0 };
 const watermarkedImages = { idFront: null, idBack: null, passbook: null };
 
 let toastTimer = null;
+let pendingUndo = null;
 let currentLang = 'zh-TW';
+let profileCollapsed = false;
 
 // Signature strokes history (each stroke = array of {x, y})
 let sigStrokes = [];
@@ -3264,21 +3482,53 @@ function resolveActiveLang() {
 
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const SUPPORTED_UI_LANGS = ['zh-TW', 'en'];
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+for (const code of SUPPORTED_UI_LANGS) {
+  if (messages[code]) language.add(new Option(messages[code].name, code));
+}
+if (langChoice && !SUPPORTED_UI_LANGS.includes(langChoice) && messages[langChoice]) {
+  language.add(new Option(messages[langChoice].name, langChoice));
+}
 
 function uiText(key) {
   const dict = appI18n[currentLang] || appI18n.en;
   return dict[key] ?? appI18n['zh-TW'][key] ?? key;
 }
 
-function showToast(msg) {
+function hideToast() {
   const node = el('toast');
-  node.textContent = msg;
-  node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+  pendingUndo = null;
+  el('toastUndoBtn').hidden = true;
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
 }
+
+function showToast(msg, options = {}) {
+  const node = el('toast');
+  const textNode = el('toastText');
+  const undoBtn = el('toastUndoBtn');
+  textNode.textContent = msg;
+  pendingUndo = typeof options.undo === 'function' ? options.undo : null;
+  undoBtn.hidden = !pendingUndo;
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.hidePopover(); } catch {}
+    try { node.showPopover(); } catch {}
+  }
+  clearTimeout(toastTimer);
+  const duration = options.duration || (pendingUndo ? 5000 : 2100);
+  toastTimer = setTimeout(hideToast, duration);
+}
+
+el('toastUndoBtn').onclick = () => {
+  const fn = pendingUndo;
+  hideToast();
+  if (fn) fn();
+};
 
 function translate() {
   currentLang = resolveActiveLang();
@@ -3301,6 +3551,10 @@ function translate() {
   for (const node of document.querySelectorAll('[data-i18n-title]')) {
     node.title = uiText(node.dataset.i18nTitle);
   }
+  for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
+    node.placeholder = uiText(node.dataset.i18nPlaceholder);
+  }
+  updateProfileSummaryUI();
   renderCalculation();
   renderPreview();
 }
@@ -3329,6 +3583,44 @@ for (const b of TW_BANKS) {
 }
 
 // Local Profile Persistence (text fields ONLY; never images or signatures)
+function hasSavedProfileData() {
+  return Boolean(
+    state.payeeName.trim() || state.payeeId.trim() ||
+    state.bankName.trim() || state.bankAccount.trim() ||
+    state.payeePhone.trim() || state.payeeAddress.trim()
+  );
+}
+
+function formatMaskedAccount(acc) {
+  const clean = String(acc || '').trim();
+  if (!clean) return '';
+  if (clean.length <= 4) return clean;
+  return '****' + clean.slice(-4);
+}
+
+function updateProfileSummaryUI() {
+  const bar = el('profileSummaryBar');
+  const fieldsWrap = el('payeeProfileFields');
+  const toggleBtn = el('toggleProfileEdit');
+  const canCollapse = state.rememberProfile && hasSavedProfileData();
+  if (!canCollapse) {
+    profileCollapsed = false;
+    bar.hidden = true;
+    fieldsWrap.hidden = false;
+    return;
+  }
+  const parts = [];
+  if (state.payeeName.trim()) parts.push(state.payeeName.trim());
+  const bankLabel = [state.bankName.trim(), formatMaskedAccount(state.bankAccount)].filter(Boolean).join(' ');
+  if (bankLabel) parts.push(bankLabel);
+  else if (state.payeePhone.trim()) parts.push(state.payeePhone.trim());
+  el('profileSummaryText').textContent = parts.join(' · ') || '—';
+  bar.hidden = false;
+  fieldsWrap.hidden = profileCollapsed;
+  toggleBtn.textContent = uiText(profileCollapsed ? 'expandProfileBtn' : 'collapseProfileBtn');
+  toggleBtn.setAttribute('aria-expanded', String(!profileCollapsed));
+}
+
 function loadSavedProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -3341,6 +3633,7 @@ function loadSavedProfile() {
     }
     if (typeof saved.nhiExempt === 'boolean') state.nhiExempt = saved.nhiExempt;
     state.rememberProfile = true;
+    if (hasSavedProfileData()) profileCollapsed = true;
   } catch {
     try { localStorage.removeItem(PROFILE_KEY); } catch {}
   }
@@ -3648,12 +3941,19 @@ for (const [id, key] of fieldBindings) {
     if (key === 'payeeId') renderCalculation();
     renderPreview();
     persistProfileIfEnabled();
+    updateProfileSummaryUI();
   });
+}
+
+function clearReverseHint() {
+  const hint = el('reverseHint');
+  if (hint.textContent) hint.textContent = '';
 }
 
 el('grossAmount').addEventListener('input', () => {
   const val = Number(el('grossAmount').value);
   state.gross = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  clearReverseHint();
   renderCalculation();
   renderPreview();
 });
@@ -3662,6 +3962,7 @@ for (const chip of document.querySelectorAll('[data-quick-amount]')) {
   chip.onclick = () => {
     state.gross = Number(chip.dataset.quickAmount);
     el('grossAmount').value = String(state.gross);
+    clearReverseHint();
     renderCalculation();
     renderPreview();
   };
@@ -3669,6 +3970,7 @@ for (const chip of document.querySelectorAll('[data-quick-amount]')) {
 
 el('taxYear').onchange = () => {
   state.taxYear = el('taxYear').value;
+  clearReverseHint();
   renderCalculation();
   renderPreview();
   persistProfileIfEnabled();
@@ -3676,6 +3978,7 @@ el('taxYear').onchange = () => {
 
 el('nhiExempt').onchange = () => {
   state.nhiExempt = el('nhiExempt').checked;
+  clearReverseHint();
   renderCalculation();
   renderPreview();
   persistProfileIfEnabled();
@@ -3689,6 +3992,7 @@ for (const btn of document.querySelectorAll('[data-income-type]')) {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     }
+    clearReverseHint();
     renderCalculation();
     renderPreview();
   };
@@ -3733,11 +4037,68 @@ el('watermarkStyle').onchange = () => {
   scheduleReprocessAll();
 };
 
-// Remember profile & inline Clear Personal Data confirmation (zero native confirm())
+// Remember profile, New Receipt (with Undo), & inline Clear Personal Data confirmation (zero native confirm())
+el('toggleProfileEdit').onclick = () => {
+  profileCollapsed = !profileCollapsed;
+  updateProfileSummaryUI();
+};
+
 el('rememberProfile').onchange = () => {
   state.rememberProfile = el('rememberProfile').checked;
   persistProfileIfEnabled();
+  updateProfileSummaryUI();
   if (state.rememberProfile) showToast(uiText('toastSavedProfile'));
+};
+
+el('newReceiptBtn').onclick = () => {
+  const snapshot = {
+    state: { ...state },
+    rawAttachments: { ...rawAttachments },
+    rotations: { ...rotations },
+    sigStrokes: sigStrokes.map(s => ({ color: s.color, points: s.points.map(p => ({ ...p })) }))
+  };
+  const fresh = defaultState();
+  state = {
+    ...fresh,
+    taxYear: state.taxYear,
+    nhiExempt: state.nhiExempt,
+    payeeName: state.payeeName,
+    payeeId: state.payeeId,
+    payeePhone: state.payeePhone,
+    payeeAddress: state.payeeAddress,
+    bankName: state.bankName,
+    bankAccount: state.bankAccount,
+    bankAccountName: state.bankAccountName,
+    rememberProfile: state.rememberProfile,
+    watermarkText: uiText('wmDefault'),
+    watermarkAutoSync: true
+  };
+  rawAttachments.idFront = rawAttachments.idBack = rawAttachments.passbook = null;
+  rotations.idFront = rotations.idBack = rotations.passbook = 0;
+  ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+  sigStrokes = [];
+  redrawSignature();
+  syncInputsFromState();
+  clearReverseHint();
+  if (state.rememberProfile && hasSavedProfileData()) profileCollapsed = true;
+  updateProfileSummaryUI();
+  renderCalculation();
+  renderPreview();
+  showToast(uiText('toastNewReceipt'), {
+    undo: () => {
+      state = { ...snapshot.state };
+      Object.assign(rawAttachments, snapshot.rawAttachments);
+      Object.assign(rotations, snapshot.rotations);
+      ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+      sigStrokes = snapshot.sigStrokes;
+      redrawSignature();
+      syncInputsFromState();
+      updateProfileSummaryUI();
+      renderCalculation();
+      renderPreview();
+      showToast(uiText('toastUndone'));
+    }
+  });
 };
 
 el('clearPersonalBtn').onclick = () => {
@@ -3749,16 +4110,18 @@ el('clearConfirmNo').onclick = () => {
 el('clearConfirmYes').onclick = () => {
   try { localStorage.removeItem(PROFILE_KEY); } catch {}
   state = defaultState();
+  profileCollapsed = false;
   rawAttachments.idFront = rawAttachments.idBack = rawAttachments.passbook = null;
   rotations.idFront = rotations.idBack = rotations.passbook = 0;
   ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
   sigStrokes = [];
   redrawSignature();
   syncInputsFromState();
+  updateProfileSummaryUI();
   renderCalculation();
   renderPreview();
   el('clearConfirmBox').hidden = true;
-  el('reverseHint').textContent = '';
+  clearReverseHint();
   showToast(uiText('toastCleared'));
 };
 
@@ -3789,6 +4152,14 @@ function canvasPoint(evt) {
   };
 }
 
+function commitSignature() {
+  const hasSig = sigStrokes.length > 0;
+  el('sigPlaceholder').hidden = hasSig;
+  el('sigStatus').textContent = hasSig ? uiText('sigDone') : uiText('sigEmpty');
+  state.signatureDataUrl = hasSig ? sigCanvas.toDataURL('image/png') : '';
+  renderPreview();
+}
+
 function redrawSignature() {
   sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
   sigCtx.lineCap = 'round';
@@ -3811,27 +4182,44 @@ function redrawSignature() {
     }
     sigCtx.stroke();
   }
-  const hasSig = sigStrokes.length > 0;
-  el('sigPlaceholder').hidden = hasSig;
-  el('sigStatus').textContent = hasSig ? uiText('sigDone') : uiText('sigEmpty');
-  state.signatureDataUrl = hasSig ? sigCanvas.toDataURL('image/png') : '';
-  renderPreview();
+  commitSignature();
 }
 
 sigCanvas.addEventListener('pointerdown', evt => {
   evt.preventDefault();
   sigCanvas.setPointerCapture(evt.pointerId);
-  activeStroke = { color: penColor, points: [canvasPoint(evt)] };
+  const pt = canvasPoint(evt);
+  activeStroke = { color: penColor, points: [pt] };
   sigStrokes.push(activeStroke);
-  redrawSignature();
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.fillStyle = penColor;
+  sigCtx.beginPath();
+  sigCtx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+  sigCtx.fill();
+  el('sigPlaceholder').hidden = true;
+  el('sigStatus').textContent = uiText('sigDone');
 });
 sigCanvas.addEventListener('pointermove', evt => {
   if (!activeStroke) return;
   evt.preventDefault();
-  activeStroke.points.push(canvasPoint(evt));
-  redrawSignature();
+  const prev = activeStroke.points[activeStroke.points.length - 1];
+  const curr = canvasPoint(evt);
+  activeStroke.points.push(curr);
+  sigCtx.strokeStyle = activeStroke.color;
+  sigCtx.lineWidth = 4;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.beginPath();
+  sigCtx.moveTo(prev.x, prev.y);
+  sigCtx.lineTo(curr.x, curr.y);
+  sigCtx.stroke();
 });
-const finishStroke = () => { activeStroke = null; };
+const finishStroke = () => {
+  if (!activeStroke) return;
+  activeStroke = null;
+  commitSignature();
+};
 sigCanvas.addEventListener('pointerup', finishStroke);
 sigCanvas.addEventListener('pointercancel', finishStroke);
 

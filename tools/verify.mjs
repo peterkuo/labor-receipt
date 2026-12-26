@@ -96,7 +96,8 @@ test('one portable file with same version and full license', () => {
   assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline\.html" download=/);
-  assert.match(read('index.html'), /v001 · Beta/);
+  const rel = read('version.js').trim().match(/^const RELEASE = '(v\d+)';$/)[1];
+  assert.ok(read('index.html').includes(`${rel} · Beta`));
   assert.match(read('index.html'), /by TaiOne/);
 });
 

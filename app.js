@@ -43,12 +43,17 @@ const appI18n = {
     bankAccountNameLabel: '戶名（留空同領款人）',
     notesLabel: '備註（選填）',
     rememberLabel: '記住我的常用個人資料（僅存此瀏覽器本機）',
-    clearPersonalBtn: '一鍵清除個資',
+    savedProfileBadge: '已帶入常用個資',
+    expandProfileBtn: '展開修改',
+    collapseProfileBtn: '收合個資',
+    moreOptionalSummary: '更多選填欄位（戶名／備註）',
+    newReceiptBtn: '開新單據（保留個資）',
+    clearPersonalBtn: '清除本機個資',
     clearConfirmText: '清除本機已存資料與目前表單？',
     confirmYes: '確認清除',
     cancel: '取消',
     secAttach: '證件與存摺附件（防盜浮水印）',
-    memOnlyNote: '僅留記憶體，不寫入硬碟',
+    memOnlyNote: '僅暫存此頁，關閉即清除',
     watermarkTextLabel: '浮水印文字',
     watermarkEnableLabel: '自動加上浮水印',
     wmTile: '斜紋滿版',
@@ -69,6 +74,7 @@ const appI18n = {
     btnPng: '匯出 A4 PNG',
     btnCopy: '複製摘要',
     btnShare: '分享',
+    btnShareRecommend: '推薦這個零上傳工具給朋友',
     shareTip: '僅分享本工具網址，不含任何個人資料',
     mobilePreviewBtn: '預覽並匯出',
     helpTaxTitle: '台灣稅務試算規則（境內居住者）',
@@ -76,6 +82,9 @@ const appI18n = {
     helpPrivacyBody: '所有金額計算、證件防盜浮水印合成、手寫簽名與 A4 PNG／PDF 匯出皆於您的瀏覽器本機端完成，零伺服器、零帳號。身分證與存摺圖片僅暫存於分頁記憶體，絕不寫入瀏覽器本機儲存空間，關閉分頁即清除。僅在您勾選「記住常用資料」時，文字欄位才會存於本機，且可隨時一鍵清除。',
     moreTools: '更多小工具',
     toastSavedProfile: '已於本機記住常用資料',
+    toastNewReceipt: '已開新單據（保留常用個資）',
+    toastUndo: '復原',
+    toastUndone: '已復原上一份單據',
     toastCleared: '已清除所有本機個資與表單',
     toastPngOk: '已匯出 A4 PNG 圖片',
     toastPngFail: 'PNG 匯出失敗，請重試',
@@ -88,7 +97,22 @@ const appI18n = {
     idWarn: '檢查碼可能不同（居留證／特殊證號仍可使用）',
     reverseDone: '已回推最小應領金額',
     wmDefault: '僅供請款使用',
-    wmForPayer: '僅供 {payer} 請款使用'
+    wmForPayer: '僅供 {payer} 請款使用',
+    phTargetNet: '例如 30000',
+    phProjectTitle: '例如：品牌視覺設計外包費用／專題講座鐘點費',
+    phServicePeriod: '例如：2026/12/01–12/25',
+    phPayerName: '公司／單位全銜',
+    phPayerTaxId: '8 碼統編',
+    phReceiptNo: '例如：LR-2026-001',
+    phPayeeName: '真實姓名',
+    phPayeeId: 'A123456789',
+    phPayeePhone: '09xx-xxx-xxx',
+    phBankName: '例如：808 玉山商業銀行',
+    phBankAccount: '純數字帳號',
+    phPayeeAddress: '扣繳憑單寄送地址',
+    phBankAccountName: '與存摺封面相同',
+    phNotes: '其他補充說明',
+    phWatermarkText: '僅供 XX 公司請款使用'
   },
   en: {
     appTitle: 'Labor Receipt',
@@ -126,12 +150,17 @@ const appI18n = {
     bankAccountNameLabel: 'Account Holder (if different)',
     notesLabel: 'Notes (optional)',
     rememberLabel: 'Remember my personal details on this device only',
-    clearPersonalBtn: 'Clear Personal Data',
+    savedProfileBadge: 'Saved profile loaded',
+    expandProfileBtn: 'Edit Profile',
+    collapseProfileBtn: 'Collapse',
+    moreOptionalSummary: 'More optional fields (Account Holder / Notes)',
+    newReceiptBtn: 'New Receipt (Keep Profile)',
+    clearPersonalBtn: 'Clear Local Profile',
     clearConfirmText: 'Clear saved local data and current form?',
     confirmYes: 'Clear Now',
     cancel: 'Cancel',
     secAttach: 'ID & Passbook Attachments (Watermarked)',
-    memOnlyNote: 'Memory only · never persisted',
+    memOnlyNote: 'Cleared when tab closes · never saved',
     watermarkTextLabel: 'Watermark Text',
     watermarkEnableLabel: 'Apply anti-theft watermark',
     wmTile: 'Tiled Diagonal',
@@ -152,6 +181,7 @@ const appI18n = {
     btnPng: 'Export A4 PNG',
     btnCopy: 'Copy Summary',
     btnShare: 'Share',
+    btnShareRecommend: 'Recommend this zero-upload tool',
     shareTip: 'Shares the clean tool link only — no personal data',
     mobilePreviewBtn: 'Preview & Export',
     helpTaxTitle: 'Taiwan Withholding Rules (Residents)',
@@ -159,6 +189,9 @@ const appI18n = {
     helpPrivacyBody: 'All calculations, watermarked images, signatures, and A4 exports run locally in your browser with no server or account. ID/passbook photos stay in tab memory only (never saved to browser storage). Text fields are only stored locally if you opt in.',
     moreTools: 'More Tools',
     toastSavedProfile: 'Saved personal details locally',
+    toastNewReceipt: 'Started new receipt (personal details kept)',
+    toastUndo: 'Undo',
+    toastUndone: 'Restored previous receipt',
     toastCleared: 'Cleared all saved personal data and form',
     toastPngOk: 'Exported A4 PNG',
     toastPngFail: 'PNG export failed. Please retry.',
@@ -171,7 +204,22 @@ const appI18n = {
     idWarn: 'Checksum differs (ARC or special ID is still allowed)',
     reverseDone: 'Calculated minimum gross amount',
     wmDefault: 'For payment verification only',
-    wmForPayer: 'For {payer} payment only'
+    wmForPayer: 'For {payer} payment only',
+    phTargetNet: 'e.g. 30000',
+    phProjectTitle: 'e.g. Brand Design / Guest Lecture Fee',
+    phServicePeriod: 'e.g. 2026/12/01–12/25',
+    phPayerName: 'Company / Organization name',
+    phPayerTaxId: '8-digit Tax ID',
+    phReceiptNo: 'e.g. LR-2026-001',
+    phPayeeName: 'Full legal name',
+    phPayeeId: 'A123456789',
+    phPayeePhone: '09xx-xxx-xxx',
+    phBankName: 'e.g. 808 E.SUN Bank',
+    phBankAccount: 'Account digits only',
+    phPayeeAddress: 'Mailing / tax slip address',
+    phBankAccountName: 'Match passbook cover',
+    phNotes: 'Additional notes',
+    phWatermarkText: 'For Company X payment only'
   }
 };
 
@@ -219,7 +267,9 @@ const rotations = { idFront: 0, idBack: 0, passbook: 0 };
 const watermarkedImages = { idFront: null, idBack: null, passbook: null };
 
 let toastTimer = null;
+let pendingUndo = null;
 let currentLang = 'zh-TW';
+let profileCollapsed = false;
 
 // Signature strokes history (each stroke = array of {x, y})
 let sigStrokes = [];
@@ -253,21 +303,53 @@ function resolveActiveLang() {
 
 const language = el('language');
 const dialog = document.querySelector('dialog');
+const SUPPORTED_UI_LANGS = ['zh-TW', 'en'];
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+for (const code of SUPPORTED_UI_LANGS) {
+  if (messages[code]) language.add(new Option(messages[code].name, code));
+}
+if (langChoice && !SUPPORTED_UI_LANGS.includes(langChoice) && messages[langChoice]) {
+  language.add(new Option(messages[langChoice].name, langChoice));
+}
 
 function uiText(key) {
   const dict = appI18n[currentLang] || appI18n.en;
   return dict[key] ?? appI18n['zh-TW'][key] ?? key;
 }
 
-function showToast(msg) {
+function hideToast() {
   const node = el('toast');
-  node.textContent = msg;
-  node.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { node.hidden = true; }, 1900);
+  pendingUndo = null;
+  el('toastUndoBtn').hidden = true;
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
 }
+
+function showToast(msg, options = {}) {
+  const node = el('toast');
+  const textNode = el('toastText');
+  const undoBtn = el('toastUndoBtn');
+  textNode.textContent = msg;
+  pendingUndo = typeof options.undo === 'function' ? options.undo : null;
+  undoBtn.hidden = !pendingUndo;
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.hidePopover(); } catch {}
+    try { node.showPopover(); } catch {}
+  }
+  clearTimeout(toastTimer);
+  const duration = options.duration || (pendingUndo ? 5000 : 2100);
+  toastTimer = setTimeout(hideToast, duration);
+}
+
+el('toastUndoBtn').onclick = () => {
+  const fn = pendingUndo;
+  hideToast();
+  if (fn) fn();
+};
 
 function translate() {
   currentLang = resolveActiveLang();
@@ -290,6 +372,10 @@ function translate() {
   for (const node of document.querySelectorAll('[data-i18n-title]')) {
     node.title = uiText(node.dataset.i18nTitle);
   }
+  for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
+    node.placeholder = uiText(node.dataset.i18nPlaceholder);
+  }
+  updateProfileSummaryUI();
   renderCalculation();
   renderPreview();
 }
@@ -318,6 +404,44 @@ for (const b of TW_BANKS) {
 }
 
 // Local Profile Persistence (text fields ONLY; never images or signatures)
+function hasSavedProfileData() {
+  return Boolean(
+    state.payeeName.trim() || state.payeeId.trim() ||
+    state.bankName.trim() || state.bankAccount.trim() ||
+    state.payeePhone.trim() || state.payeeAddress.trim()
+  );
+}
+
+function formatMaskedAccount(acc) {
+  const clean = String(acc || '').trim();
+  if (!clean) return '';
+  if (clean.length <= 4) return clean;
+  return '****' + clean.slice(-4);
+}
+
+function updateProfileSummaryUI() {
+  const bar = el('profileSummaryBar');
+  const fieldsWrap = el('payeeProfileFields');
+  const toggleBtn = el('toggleProfileEdit');
+  const canCollapse = state.rememberProfile && hasSavedProfileData();
+  if (!canCollapse) {
+    profileCollapsed = false;
+    bar.hidden = true;
+    fieldsWrap.hidden = false;
+    return;
+  }
+  const parts = [];
+  if (state.payeeName.trim()) parts.push(state.payeeName.trim());
+  const bankLabel = [state.bankName.trim(), formatMaskedAccount(state.bankAccount)].filter(Boolean).join(' ');
+  if (bankLabel) parts.push(bankLabel);
+  else if (state.payeePhone.trim()) parts.push(state.payeePhone.trim());
+  el('profileSummaryText').textContent = parts.join(' · ') || '—';
+  bar.hidden = false;
+  fieldsWrap.hidden = profileCollapsed;
+  toggleBtn.textContent = uiText(profileCollapsed ? 'expandProfileBtn' : 'collapseProfileBtn');
+  toggleBtn.setAttribute('aria-expanded', String(!profileCollapsed));
+}
+
 function loadSavedProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
@@ -330,6 +454,7 @@ function loadSavedProfile() {
     }
     if (typeof saved.nhiExempt === 'boolean') state.nhiExempt = saved.nhiExempt;
     state.rememberProfile = true;
+    if (hasSavedProfileData()) profileCollapsed = true;
   } catch {
     try { localStorage.removeItem(PROFILE_KEY); } catch {}
   }
@@ -637,12 +762,19 @@ for (const [id, key] of fieldBindings) {
     if (key === 'payeeId') renderCalculation();
     renderPreview();
     persistProfileIfEnabled();
+    updateProfileSummaryUI();
   });
+}
+
+function clearReverseHint() {
+  const hint = el('reverseHint');
+  if (hint.textContent) hint.textContent = '';
 }
 
 el('grossAmount').addEventListener('input', () => {
   const val = Number(el('grossAmount').value);
   state.gross = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  clearReverseHint();
   renderCalculation();
   renderPreview();
 });
@@ -651,6 +783,7 @@ for (const chip of document.querySelectorAll('[data-quick-amount]')) {
   chip.onclick = () => {
     state.gross = Number(chip.dataset.quickAmount);
     el('grossAmount').value = String(state.gross);
+    clearReverseHint();
     renderCalculation();
     renderPreview();
   };
@@ -658,6 +791,7 @@ for (const chip of document.querySelectorAll('[data-quick-amount]')) {
 
 el('taxYear').onchange = () => {
   state.taxYear = el('taxYear').value;
+  clearReverseHint();
   renderCalculation();
   renderPreview();
   persistProfileIfEnabled();
@@ -665,6 +799,7 @@ el('taxYear').onchange = () => {
 
 el('nhiExempt').onchange = () => {
   state.nhiExempt = el('nhiExempt').checked;
+  clearReverseHint();
   renderCalculation();
   renderPreview();
   persistProfileIfEnabled();
@@ -678,6 +813,7 @@ for (const btn of document.querySelectorAll('[data-income-type]')) {
       b.classList.toggle('is-active', active);
       b.setAttribute('aria-pressed', String(active));
     }
+    clearReverseHint();
     renderCalculation();
     renderPreview();
   };
@@ -722,11 +858,68 @@ el('watermarkStyle').onchange = () => {
   scheduleReprocessAll();
 };
 
-// Remember profile & inline Clear Personal Data confirmation (zero native confirm())
+// Remember profile, New Receipt (with Undo), & inline Clear Personal Data confirmation (zero native confirm())
+el('toggleProfileEdit').onclick = () => {
+  profileCollapsed = !profileCollapsed;
+  updateProfileSummaryUI();
+};
+
 el('rememberProfile').onchange = () => {
   state.rememberProfile = el('rememberProfile').checked;
   persistProfileIfEnabled();
+  updateProfileSummaryUI();
   if (state.rememberProfile) showToast(uiText('toastSavedProfile'));
+};
+
+el('newReceiptBtn').onclick = () => {
+  const snapshot = {
+    state: { ...state },
+    rawAttachments: { ...rawAttachments },
+    rotations: { ...rotations },
+    sigStrokes: sigStrokes.map(s => ({ color: s.color, points: s.points.map(p => ({ ...p })) }))
+  };
+  const fresh = defaultState();
+  state = {
+    ...fresh,
+    taxYear: state.taxYear,
+    nhiExempt: state.nhiExempt,
+    payeeName: state.payeeName,
+    payeeId: state.payeeId,
+    payeePhone: state.payeePhone,
+    payeeAddress: state.payeeAddress,
+    bankName: state.bankName,
+    bankAccount: state.bankAccount,
+    bankAccountName: state.bankAccountName,
+    rememberProfile: state.rememberProfile,
+    watermarkText: uiText('wmDefault'),
+    watermarkAutoSync: true
+  };
+  rawAttachments.idFront = rawAttachments.idBack = rawAttachments.passbook = null;
+  rotations.idFront = rotations.idBack = rotations.passbook = 0;
+  ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+  sigStrokes = [];
+  redrawSignature();
+  syncInputsFromState();
+  clearReverseHint();
+  if (state.rememberProfile && hasSavedProfileData()) profileCollapsed = true;
+  updateProfileSummaryUI();
+  renderCalculation();
+  renderPreview();
+  showToast(uiText('toastNewReceipt'), {
+    undo: () => {
+      state = { ...snapshot.state };
+      Object.assign(rawAttachments, snapshot.rawAttachments);
+      Object.assign(rotations, snapshot.rotations);
+      ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+      sigStrokes = snapshot.sigStrokes;
+      redrawSignature();
+      syncInputsFromState();
+      updateProfileSummaryUI();
+      renderCalculation();
+      renderPreview();
+      showToast(uiText('toastUndone'));
+    }
+  });
 };
 
 el('clearPersonalBtn').onclick = () => {
@@ -738,16 +931,18 @@ el('clearConfirmNo').onclick = () => {
 el('clearConfirmYes').onclick = () => {
   try { localStorage.removeItem(PROFILE_KEY); } catch {}
   state = defaultState();
+  profileCollapsed = false;
   rawAttachments.idFront = rawAttachments.idBack = rawAttachments.passbook = null;
   rotations.idFront = rotations.idBack = rotations.passbook = 0;
   ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
   sigStrokes = [];
   redrawSignature();
   syncInputsFromState();
+  updateProfileSummaryUI();
   renderCalculation();
   renderPreview();
   el('clearConfirmBox').hidden = true;
-  el('reverseHint').textContent = '';
+  clearReverseHint();
   showToast(uiText('toastCleared'));
 };
 
@@ -778,6 +973,14 @@ function canvasPoint(evt) {
   };
 }
 
+function commitSignature() {
+  const hasSig = sigStrokes.length > 0;
+  el('sigPlaceholder').hidden = hasSig;
+  el('sigStatus').textContent = hasSig ? uiText('sigDone') : uiText('sigEmpty');
+  state.signatureDataUrl = hasSig ? sigCanvas.toDataURL('image/png') : '';
+  renderPreview();
+}
+
 function redrawSignature() {
   sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
   sigCtx.lineCap = 'round';
@@ -800,27 +1003,44 @@ function redrawSignature() {
     }
     sigCtx.stroke();
   }
-  const hasSig = sigStrokes.length > 0;
-  el('sigPlaceholder').hidden = hasSig;
-  el('sigStatus').textContent = hasSig ? uiText('sigDone') : uiText('sigEmpty');
-  state.signatureDataUrl = hasSig ? sigCanvas.toDataURL('image/png') : '';
-  renderPreview();
+  commitSignature();
 }
 
 sigCanvas.addEventListener('pointerdown', evt => {
   evt.preventDefault();
   sigCanvas.setPointerCapture(evt.pointerId);
-  activeStroke = { color: penColor, points: [canvasPoint(evt)] };
+  const pt = canvasPoint(evt);
+  activeStroke = { color: penColor, points: [pt] };
   sigStrokes.push(activeStroke);
-  redrawSignature();
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.fillStyle = penColor;
+  sigCtx.beginPath();
+  sigCtx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+  sigCtx.fill();
+  el('sigPlaceholder').hidden = true;
+  el('sigStatus').textContent = uiText('sigDone');
 });
 sigCanvas.addEventListener('pointermove', evt => {
   if (!activeStroke) return;
   evt.preventDefault();
-  activeStroke.points.push(canvasPoint(evt));
-  redrawSignature();
+  const prev = activeStroke.points[activeStroke.points.length - 1];
+  const curr = canvasPoint(evt);
+  activeStroke.points.push(curr);
+  sigCtx.strokeStyle = activeStroke.color;
+  sigCtx.lineWidth = 4;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.beginPath();
+  sigCtx.moveTo(prev.x, prev.y);
+  sigCtx.lineTo(curr.x, curr.y);
+  sigCtx.stroke();
 });
-const finishStroke = () => { activeStroke = null; };
+const finishStroke = () => {
+  if (!activeStroke) return;
+  activeStroke = null;
+  commitSignature();
+};
 sigCanvas.addEventListener('pointerup', finishStroke);
 sigCanvas.addEventListener('pointercancel', finishStroke);
 
