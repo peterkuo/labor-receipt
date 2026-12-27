@@ -52,3 +52,7 @@
 ## 已知限制與下一步
 - 稅務規則預設適用台灣境內居住者（非居住者適用不同扣繳率）。
 - 轉正（移除 Beta）前可補齊其餘 16 語系表單標籤翻譯，並依實測回饋微調列印與 PNG 版面間距。
+
+## Wave 3 回補（v003）
+- 2026-12-27：補齊全域 `[hidden] { display: none !important; }`（R105/R143），同步更新 `index.html` 頁首 `<small id="version">v003 · Beta</small>`（修復 `verify.mjs` 版本字串檢查失敗），升版至 `v003`、重建 `offline.html` 並封存 `history/v002.html`。
+- 驗收：`tools/verify.mjs` 20/20 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。

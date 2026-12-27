@@ -1,0 +1,4370 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f6f4ef">
+  <meta name="description" content="零上傳勞報單 — 台灣個人接案、講師、臨時工專用 100% 本機零上傳勞務報酬單生成器。自動試算二代健保 2.11% 與預扣所得稅，支援防盜浮水印證件合成、手寫簽名板與 A4 PNG／PDF 匯出。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="零上傳勞報單 · Labor Receipt">
+  <meta property="og:description" content="100% local, zero-upload Taiwan labor remuneration receipt generator with NHI/tax calculation, watermarked ID/passbook attachments, signature pad, and A4 export.">
+  <meta name="apple-mobile-web-app-title" content="零上傳勞報單">
+  <title>零上傳勞報單</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --surface: #fffdf9;
+  --surface-alt: #f0eee8;
+  --ink: #232624;
+  --muted: #5b625d;
+  --line: #dcd8ce;
+  --line-strong: #c4bfb2;
+  --accent: #2f5241;
+  --accent-hover: #254234;
+  --accent-soft: #eaf1ec;
+  --danger: #9e3a32;
+  --danger-soft: #f9ebe9;
+  --warn: #8a5a19;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --tap-min: 44px;
+  --top-gap: 16px;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font: 15px/1.5 var(--font-sans);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 2.2svh, 28px); }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right, 0px))
+           max(24px, env(safe-area-inset-bottom, 0px))
+           max(14px, env(safe-area-inset-left, 0px));
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app-shell {
+  width: min(100%, 1340px);
+  margin: 0 auto;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #f6f4ef;
+  flex: 0 0 auto;
+}
+
+.brand-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.version-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.version-meta .byline { user-select: text; }
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.privacy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0.88;
+}
+
+/* Buttons & Inputs */
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+button:hover, select:hover, #offline:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-alt);
+}
+
+button:active { opacity: 0.82; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-min);
+  min-width: var(--tap-min);
+  padding: 0;
+  font-size: 1.25rem;
+}
+
+#language {
+  min-width: 132px;
+  max-width: 210px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+}
+
+.btn-compact {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.86rem;
+}
+
+.compact-select {
+  min-height: 38px;
+  padding: 0 10px;
+  font-size: 0.86rem;
+  background: var(--surface-alt);
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 16px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  background: var(--surface);
+  border-color: var(--line-strong);
+  font-weight: 500;
+}
+
+.btn-ghost-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.btn-ghost-icon:hover {
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn-ghost {
+  padding: 0 12px;
+  min-height: 36px;
+  background: transparent;
+}
+
+.btn-danger {
+  padding: 0 12px;
+  min-height: 36px;
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+  font-weight: 600;
+}
+.btn-danger:hover { background: #842e27; border-color: #842e27; }
+
+.btn-danger-ghost {
+  min-height: 38px;
+  padding: 0 12px;
+  background: transparent;
+  border-color: #e4c2be;
+  color: var(--danger);
+  font-size: 0.86rem;
+}
+.btn-danger-ghost:hover { background: var(--danger-soft); border-color: var(--danger); }
+
+.link-btn {
+  min-height: 28px;
+  padding: 2px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-btn:hover { background: var(--accent-soft); }
+
+/* Mobile Tabs (hidden on desktop) */
+.mobile-tabs {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.tab-btn {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tab-btn.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Main Workspace */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(360px, 470px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.editor-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  min-width: 0;
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.mini-note {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+.field:last-child { margin-bottom: 0; }
+
+.field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="tel"],
+.field input[type="date"],
+.reverse-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.96rem;
+}
+
+.field input:focus, .reverse-row input:focus {
+  border-color: var(--accent);
+  outline: 2px solid rgba(47, 82, 65, 0.16);
+  outline-offset: 0;
+}
+
+.field-hint {
+  font-size: 0.78rem;
+  color: var(--muted);
+  min-height: 0;
+}
+.field-hint.is-valid { color: var(--accent); }
+.field-hint.is-warn { color: var(--warn); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+.col-span-2 { grid-column: 1 / -1; }
+.grid-2 .field { margin-bottom: 0; }
+
+.hairline {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 14px 0;
+}
+
+/* Segmented Income Type */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: 6px 4px;
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+.seg-btn strong { font-size: 0.96rem; line-height: 1.1; }
+.seg-btn span { font-size: 0.76rem; color: var(--muted); }
+.seg-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.seg-btn.is-active span { color: #e4ede7; }
+
+/* Money Input */
+.money-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.currency-prefix {
+  position: absolute;
+  inset-inline-start: 12px;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.money-input-wrap input {
+  padding-inline-start: 50px !important;
+  font-family: var(--font-mono);
+  font-size: 1.25rem !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.chip-btn {
+  min-height: 32px;
+  padding: 2px 9px;
+  font-size: 0.8rem;
+  font-family: var(--font-mono);
+  background: var(--surface-alt);
+  border-color: var(--line);
+}
+
+.reverse-panel {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+.reverse-panel[hidden] { display: none; }
+.reverse-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.reverse-row button { flex: 0 0 auto; white-space: nowrap; }
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  margin: 10px 0 12px;
+  min-height: 34px;
+}
+.check-row.compact { margin: 4px 0; }
+.check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* Calculation Board */
+.calc-board {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+  overflow: hidden;
+}
+.calc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.calc-row:last-child { border-bottom: 0; }
+.calc-label-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.calc-badge {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.calc-badge.is-hit { color: var(--danger); font-weight: 600; }
+.calc-sub { font-size: 0.75rem; color: var(--muted); }
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.is-deduct { color: var(--muted); }
+.is-deduct.has-value { color: var(--danger); font-weight: 600; }
+.calc-row-net {
+  background: var(--accent-soft);
+  padding: 12px;
+}
+.net-value {
+  font-size: 1.28rem;
+  color: var(--accent);
+}
+
+/* Profile save & clear */
+.profile-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+  margin-bottom: 10px;
+}
+.profile-summary-bar[hidden] { display: none; }
+.profile-summary-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.profile-summary-badge {
+  font-size: 0.74rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+.profile-summary-text {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#payeeProfileFields[hidden] { display: none; }
+
+.optional-details {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+  padding: 0 12px;
+}
+.optional-details summary {
+  padding: 10px 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+.optional-details summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-inline-end: 6px;
+  transition: transform 0.14s ease;
+}
+.optional-details[open] summary::before {
+  transform: rotate(90deg);
+}
+.optional-details[open] {
+  padding-bottom: 12px;
+}
+.optional-grid {
+  padding-top: 4px;
+}
+
+.profile-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.confirm-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  border: 1px solid #e4c2be;
+  font-size: 0.82rem;
+  color: var(--danger);
+}
+.confirm-inline[hidden] { display: none; }
+
+/* Watermark & Uploads */
+.watermark-controls {
+  margin-bottom: 12px;
+}
+.wm-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.upload-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.upload-slot-wide { grid-column: 1 / -1; }
+.upload-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 92px;
+  padding: 12px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.upload-drop:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.upload-drop strong { color: var(--ink); font-size: 0.86rem; }
+.upload-drop small { font-size: 0.74rem; }
+
+.slot-preview {
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  overflow: hidden;
+}
+.slot-preview[hidden] { display: none; }
+.slot-preview img {
+  display: block;
+  width: 100%;
+  max-height: 112px;
+  object-fit: contain;
+  background: #f9f8f4;
+}
+.slot-tools {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+.mini-btn {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.8rem;
+  background: var(--surface);
+}
+.mini-btn + .mini-btn { border-inline-start: 1px solid var(--line); }
+.mini-btn.is-del { color: var(--danger); }
+
+/* Signature Pad */
+.pen-colors {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.pen-dot {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--pen);
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+.pen-dot.is-active {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.sig-pad-wrap {
+  position: relative;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  overflow: hidden;
+}
+#signatureCanvas {
+  display: block;
+  width: 100%;
+  height: 150px;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sig-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: #9ba09c;
+  font-size: 0.9rem;
+}
+.sig-placeholder[hidden] { display: none; }
+.sig-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.sig-actions .mini-note { margin-inline-start: auto; }
+
+/* Right Column: Sticky Preview & Export Bar */
+.preview-col {
+  position: sticky;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.export-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.export-bar .btn-primary { flex: 1 1 auto; }
+
+.paper-stage {
+  padding: 14px;
+  background: #eae6dc;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  overflow-y: auto;
+  max-height: calc(100dvh - 102px);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Authentic A4 Sheet Preview */
+.a4-sheet {
+  width: 100%;
+  max-width: 794px;
+  aspect-ratio: 210 / 297;
+  margin: 0 auto;
+  background: #fff;
+  color: #1f2321;
+  padding: 4.5% 5.2%;
+  box-shadow: 0 8px 28px rgba(35, 38, 36, 0.12);
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(9.5px, 0.95vw, 12.2px);
+  line-height: 1.42;
+}
+
+.sheet-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #1f2321;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+.sheet-title {
+  margin: 0;
+  font-size: 1.7em;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  text-align: center;
+}
+.sheet-sub-left { font-size: 0.8em; color: #5b625d; }
+.sheet-sub-right { font-size: 0.8em; color: #5b625d; text-align: right; font-variant-numeric: tabular-nums; }
+
+.sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.sheet-table th, .sheet-table td {
+  border: 1px solid #2f3532;
+  padding: 4px 6px;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.sheet-table thead th {
+  background: #e9e8e1;
+  font-weight: 700;
+  text-align: center;
+}
+.sheet-table th.k {
+  width: 15%;
+  background: #f4f3ee;
+  text-align: center;
+  font-weight: 600;
+}
+.sheet-table td.v-narrow { width: 22%; }
+.sheet-table .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.sheet-table .num-right { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sheet-table .muted-cell { color: #565d58; font-size: 0.92em; }
+.sheet-table .net-row td { background: #f0f4f1; padding-block: 6px; }
+.sheet-table .net-num { font-size: 1.15em; font-weight: 700; color: #214031; }
+.sheet-table .net-zh { font-weight: 600; color: #214031; }
+
+.type-checks {
+  display: table-cell;
+}
+.pv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-end: 14px;
+  color: #5b625d;
+  white-space: nowrap;
+}
+.pv-check .box {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #2f3532;
+  position: relative;
+  vertical-align: middle;
+}
+.pv-check.is-checked { color: #1f2321; font-weight: 700; }
+.pv-check.is-checked .box {
+  background: #2f5241;
+  border-color: #2f5241;
+}
+.pv-check.is-checked .box::after {
+  content: "";
+  position: absolute;
+  left: 2.5px;
+  top: 0.5px;
+  width: 3.5px;
+  height: 6.5px;
+  border: solid #fff;
+  border-width: 0 1.6px 1.6px 0;
+  transform: rotate(42deg);
+}
+
+.sheet-mt { margin-top: 8px; }
+
+.sheet-attachments {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.att-wide { grid-column: 1 / -1; }
+.att-box {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #2f3532;
+  min-height: 100px;
+}
+.att-head {
+  background: #f4f3ee;
+  border-bottom: 1px solid #2f3532;
+  text-align: center;
+  padding: 2.5px 6px;
+  font-weight: 600;
+  font-size: 0.9em;
+}
+.att-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  background: #fcfcfa;
+  border: 1px dashed #c8cbc4;
+  margin: 2px;
+  overflow: hidden;
+  min-height: 82px;
+}
+.att-body-wide { min-height: 92px; }
+.att-body img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.att-body img[hidden], .sig-img-slot img[hidden] { display: none; }
+.att-empty {
+  color: #939894;
+  font-size: 0.8em;
+  text-align: center;
+}
+
+.sheet-sign {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  border: 1px solid #2f3532;
+}
+.sign-left {
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-inline-end: 1px solid #2f3532;
+}
+.legal-line {
+  margin: 0;
+  font-size: 0.84em;
+  color: #4f5551;
+}
+.sig-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+}
+.sig-label { font-weight: 600; white-space: nowrap; }
+.sig-img-slot {
+  flex: 1;
+  border-bottom: 1px solid #8a8f8b;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sig-img-slot img { max-height: 44px; max-width: 100%; object-fit: contain; }
+.sig-date { font-size: 0.84em; color: #565d58; font-variant-numeric: tabular-nums; }
+
+.sign-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.reviewer-cell { display: flex; flex-direction: column; }
+.reviewer-cell + .reviewer-cell { border-inline-start: 1px solid #2f3532; }
+.rev-head {
+  background: #f4f3ee;
+  border-bottom: 1px solid #2f3532;
+  text-align: center;
+  font-weight: 600;
+  padding: 3px;
+  font-size: 0.88em;
+}
+.rev-space { flex: 1; min-height: 60px; }
+
+.sheet-notes {
+  margin-top: 6px;
+  font-size: 0.82em;
+  color: #4f5551;
+  overflow-wrap: anywhere;
+}
+.sheet-notes[hidden] { display: none; }
+.sheet-footer {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.72em;
+  color: #727874;
+  text-align: center;
+}
+
+/* Mobile sticky summary bar */
+.mobile-bar { display: none; }
+
+/* Toast (Top Layer via Popover API) */
+.toast {
+  position: fixed;
+  inset: auto;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  border: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #232624;
+  color: #fff;
+  font-size: 0.88rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.toast[hidden] { display: none; }
+.toast-undo {
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.toast-undo:hover {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+.toast-undo[hidden] { display: none; }
+
+/* Help Dialog */
+dialog {
+  color: inherit;
+  width: min(92vw, 32rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: rgba(35, 38, 36, 0.42); }
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dialog-head h2 { margin: 0; font-size: 1.15rem; }
+.help-quick-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #faf9f5;
+}
+.help-share-btn {
+  width: 100%;
+  justify-content: center;
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+  font-weight: 600;
+}
+.help-share-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.help-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.help-section h3 { margin: 14px 0 6px; font-size: 0.94rem; }
+.help-list { margin: 0; padding-inline-start: 18px; font-size: 0.88rem; line-height: 1.6; }
+.help-list li { margin-bottom: 6px; }
+dialog p { font-size: 0.88rem; margin: 4px 0 10px; line-height: 1.55; }
+
+#offline {
+  display: block;
+  margin-top: 12px;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.88rem; }
+
+#versions { margin-block: 14px; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 44px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.88rem; line-height: 1.5; }
+.current-version { font-weight: 600; font-size: 0.9rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  color: inherit; background: var(--surface-alt); text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; min-width: 48px; min-height: 44px;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; }
+#allVersions { width: 100%; margin-top: 4px; }
+#versions [hidden] { display: none; }
+
+dialog footer {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.footer-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+dialog footer a, summary { color: var(--accent); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Responsive (Mobile <= 900px) */
+@media (max-width: 900px) {
+  body { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+  .mobile-tabs { display: grid; }
+  .workspace { grid-template-columns: 1fr; }
+  .preview-col { position: static; }
+  .workspace[data-mobile-view="edit"] .preview-col { display: none; }
+  .workspace[data-mobile-view="preview"] .editor-col { display: none; }
+  .a4-sheet {
+    font-size: clamp(7.2px, 2.3vw, 11.2px);
+    min-width: 0;
+  }
+  .paper-stage {
+    padding: 8px;
+    max-height: none;
+    overflow-y: visible;
+  }
+  .grid-2 { grid-template-columns: 1fr; }
+  .upload-grid { grid-template-columns: 1fr 1fr; }
+  .privacy-chip { display: none; }
+  .mobile-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 253, 249, 0.96);
+    border-top: 1px solid var(--line);
+    z-index: 40;
+  }
+  .mobile-bar small { display: block; font-size: 0.72rem; color: var(--muted); }
+  .mobile-bar strong { font-size: 1.15rem; color: var(--accent); }
+  .workspace[data-mobile-view="preview"] ~ .mobile-bar { display: none; }
+}
+
+@media (max-width: 440px) {
+  .topbar { gap: 8px; }
+  #language { min-width: 96px; max-width: 120px; }
+  .pv-check { margin-inline-end: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Crisp A4 Print / Save PDF Styles */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
+}
+@media print {
+  html, body {
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+  }
+  .no-print, dialog, .mobile-tabs, .mobile-bar, .toast {
+    display: none !important;
+  }
+  .app-shell, .workspace, .preview-col, .paper-stage {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  .a4-sheet {
+    width: 190mm !important;
+    max-width: none !important;
+    height: 275mm !important;
+    aspect-ratio: auto !important;
+    margin: 0 auto !important;
+    padding: 6mm 6mm 4mm !important;
+    box-shadow: none !important;
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar no-print">
+      <div class="brand-row">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 3h9l4 4v14H6z"/>
+            <path d="M14 3v5h5"/>
+            <path d="M9 12h6M9 16h4"/>
+          </svg>
+        </span>
+        <strong class="brand-title" data-i18n="appTitle">零上傳勞報單</strong>
+        <span class="version-meta" dir="ltr">
+          <small id="version">v002 · Beta</small>
+          <span class="byline">by TaiOne</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <span class="privacy-chip" data-i18n-title="privacyTip" title="所有資料僅於瀏覽器本機處理，絕不上傳伺服器">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
+            <path d="M9.5 12.2l1.8 1.8 3.6-3.8"/>
+          </svg>
+          <span data-i18n="zeroUpload">100% 本機零上傳</span>
+        </span>
+        <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M9.6 9.4a2.5 2.5 0 0 1 4.7.8c0 1.6-2.3 2.1-2.3 3.6"/>
+            <circle cx="12" cy="17" r=".6" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Tab Switcher -->
+    <nav class="mobile-tabs no-print" aria-label="檢視切換">
+      <button id="tabEdit" type="button" class="tab-btn is-active" aria-selected="true" data-i18n="tabEdit">填寫資料</button>
+      <button id="tabPreview" type="button" class="tab-btn" aria-selected="false" data-i18n="tabPreview">A4 預覽與匯出</button>
+    </nav>
+
+    <main class="workspace" data-mobile-view="edit">
+      <!-- LEFT: EDITOR -->
+      <section class="editor-col no-print" aria-label="表單編輯區">
+        <!-- Card 1: Amount & Tax Engine (Open by default, 1-second usable) -->
+        <article class="card">
+          <div class="card-head">
+            <h1 class="card-title" data-i18n="secTax">金額與稅務試算</h1>
+            <select id="taxYear" class="compact-select" aria-label="適用稅法年度">
+              <option value="2026">2026 (115年)</option>
+              <option value="2025">2025 (114年)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-i18n="incomeTypeLabel">所得類別</span>
+            <div class="segmented" role="radiogroup" aria-label="所得類別">
+              <button type="button" class="seg-btn is-active" data-income-type="9A">
+                <strong dir="ltr">9A</strong><span data-i18n="type9AShort">執行業務</span>
+              </button>
+              <button type="button" class="seg-btn" data-income-type="9B">
+                <strong dir="ltr">9B</strong><span data-i18n="type9BShort">稿費講演</span>
+              </button>
+              <button type="button" class="seg-btn" data-income-type="50">
+                <strong dir="ltr">50</strong><span data-i18n="type50Short">兼職薪資</span>
+              </button>
+            </div>
+            <small id="incomeTypeHint" class="field-hint"></small>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="grossAmount" class="field-label" data-i18n="grossLabel">給付總額（應領金額，NT$）</label>
+              <button id="toggleReverse" type="button" class="link-btn" data-i18n="reverseBtn">實領反推？</button>
+            </div>
+            <div class="money-input-wrap">
+              <span class="currency-prefix" dir="ltr">NT$</span>
+              <input id="grossAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="30000" value="30000">
+            </div>
+            <div class="quick-amounts">
+              <button type="button" class="chip-btn" data-quick-amount="10000" dir="ltr">10,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="20000" dir="ltr">20,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="25000" dir="ltr">25,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="30000" dir="ltr">30,000</button>
+              <button type="button" class="chip-btn" data-quick-amount="50000" dir="ltr">50,000</button>
+            </div>
+          </div>
+
+          <div id="reversePanel" class="reverse-panel" hidden>
+            <label for="targetNet" class="field-label" data-i18n="targetNetLabel">希望實領金額（NT$）</label>
+            <div class="reverse-row">
+              <input id="targetNet" type="number" inputmode="numeric" min="0" step="1" placeholder="例如 30000" data-i18n-placeholder="phTargetNet">
+              <button id="applyReverse" type="button" class="btn-secondary" data-i18n="applyReverseBtn">反推應領</button>
+            </div>
+            <small id="reverseHint" class="field-hint"></small>
+          </div>
+
+          <label class="check-row">
+            <input id="nhiExempt" type="checkbox">
+            <span data-i18n="nhiExemptLabel">免扣二代健保補充保費（如職業工會投保／附證明）</span>
+          </label>
+
+          <!-- Live Calculation Ledger -->
+          <div class="calc-board" aria-live="polite">
+            <div class="calc-row">
+              <span data-i18n="calcGross">應領金額</span>
+              <strong id="statGross" class="num" dir="ltr">NT$ 0</strong>
+            </div>
+            <div class="calc-row">
+              <span class="calc-label-wrap">
+                <span data-i18n="calcTax">預扣所得稅</span>
+                <small id="statTaxNote" class="calc-badge">—</small>
+              </span>
+              <span id="statTax" class="num is-deduct" dir="ltr">NT$ 0</span>
+            </div>
+            <div class="calc-row">
+              <span class="calc-label-wrap">
+                <span data-i18n="calcNhi">二代健保 2.11%</span>
+                <small id="statNhiNote" class="calc-badge">—</small>
+              </span>
+              <span id="statNhi" class="num is-deduct" dir="ltr">NT$ 0</span>
+            </div>
+            <div class="calc-row calc-row-net">
+              <span class="calc-label-wrap">
+                <strong data-i18n="calcNet">實領金額</strong>
+                <small id="statChinese" class="calc-sub">—</small>
+              </span>
+              <strong id="statNet" class="num net-value" dir="ltr">NT$ 0</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Receipt & Payee Details -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="secInfo">項目與個人資料</h2>
+          </div>
+
+          <div class="grid-2">
+            <div class="field col-span-2">
+              <label for="projectTitle" class="field-label" data-i18n="projectLabel">領款項目／專案名稱</label>
+              <input id="projectTitle" type="text" placeholder="例如：品牌視覺設計外包費用／專題講座鐘點費" data-i18n-placeholder="phProjectTitle">
+            </div>
+            <div class="field">
+              <label for="servicePeriod" class="field-label" data-i18n="periodLabel">服務期間</label>
+              <input id="servicePeriod" type="text" placeholder="例如：2026/12/01–12/25" data-i18n-placeholder="phServicePeriod">
+            </div>
+            <div class="field">
+              <label for="payDate" class="field-label" data-i18n="payDateLabel">填表／簽署日期</label>
+              <input id="payDate" type="date">
+            </div>
+            <div class="field">
+              <label for="payerName" class="field-label" data-i18n="payerNameLabel">給付單位名稱</label>
+              <input id="payerName" type="text" placeholder="公司／單位全銜" data-i18n-placeholder="phPayerName">
+            </div>
+            <div class="field">
+              <label for="payerTaxId" class="field-label" data-i18n="payerTaxIdLabel">統一編號（選填）</label>
+              <input id="payerTaxId" type="text" inputmode="numeric" maxlength="8" placeholder="8 碼統編" data-i18n-placeholder="phPayerTaxId">
+            </div>
+            <div class="field col-span-2">
+              <label for="receiptNo" class="field-label" data-i18n="receiptNoLabel">單據編號（選填）</label>
+              <input id="receiptNo" type="text" placeholder="例如：LR-2026-001" data-i18n-placeholder="phReceiptNo">
+            </div>
+          </div>
+
+          <hr class="hairline">
+
+          <div id="profileSummaryBar" class="profile-summary-bar" hidden>
+            <div class="profile-summary-meta">
+              <span class="profile-summary-badge" data-i18n="savedProfileBadge">已帶入常用個資</span>
+              <strong id="profileSummaryText" class="profile-summary-text">—</strong>
+            </div>
+            <button id="toggleProfileEdit" type="button" class="btn-secondary btn-compact" data-i18n="expandProfileBtn">展開修改</button>
+          </div>
+
+          <div id="payeeProfileFields" class="grid-2">
+            <div class="field">
+              <label for="payeeName" class="field-label" data-i18n="payeeNameLabel">領款人姓名</label>
+              <input id="payeeName" type="text" autocomplete="name" placeholder="真實姓名" data-i18n-placeholder="phPayeeName">
+            </div>
+            <div class="field">
+              <label for="payeeId" class="field-label" data-i18n="payeeIdLabel">身分證字號／居留證號</label>
+              <input id="payeeId" type="text" maxlength="10" placeholder="A123456789" data-i18n-placeholder="phPayeeId">
+              <small id="payeeIdHint" class="field-hint"></small>
+            </div>
+            <div class="field">
+              <label for="payeePhone" class="field-label" data-i18n="payeePhoneLabel">聯絡電話</label>
+              <input id="payeePhone" type="tel" autocomplete="tel" placeholder="09xx-xxx-xxx" data-i18n-placeholder="phPayeePhone">
+            </div>
+            <div class="field">
+              <label for="bankName" class="field-label" data-i18n="bankNameLabel">匯款銀行與分行</label>
+              <input id="bankName" type="text" list="twBankList" placeholder="例如：808 玉山商業銀行" data-i18n-placeholder="phBankName">
+              <datalist id="twBankList"></datalist>
+            </div>
+            <div class="field col-span-2">
+              <label for="bankAccount" class="field-label" data-i18n="bankAccountLabel">匯款帳號</label>
+              <input id="bankAccount" type="text" inputmode="numeric" placeholder="純數字帳號" data-i18n-placeholder="phBankAccount">
+            </div>
+            <div class="field col-span-2">
+              <label for="payeeAddress" class="field-label" data-i18n="payeeAddressLabel">戶籍／通訊地址</label>
+              <input id="payeeAddress" type="text" autocomplete="street-address" placeholder="扣繳憑單寄送地址" data-i18n-placeholder="phPayeeAddress">
+            </div>
+          </div>
+
+          <details id="moreOptionalFields" class="optional-details">
+            <summary data-i18n="moreOptionalSummary">更多選填欄位（戶名／備註）</summary>
+            <div class="grid-2 optional-grid">
+              <div class="field">
+                <label for="bankAccountName" class="field-label" data-i18n="bankAccountNameLabel">戶名（留空同領款人）</label>
+                <input id="bankAccountName" type="text" placeholder="與存摺封面相同" data-i18n-placeholder="phBankAccountName">
+              </div>
+              <div class="field">
+                <label for="notes" class="field-label" data-i18n="notesLabel">備註（選填）</label>
+                <input id="notes" type="text" placeholder="其他補充說明" data-i18n-placeholder="phNotes">
+              </div>
+            </div>
+          </details>
+
+          <div class="profile-bar">
+            <label class="check-row compact">
+              <input id="rememberProfile" type="checkbox">
+              <span data-i18n="rememberLabel">記住我的常用個人資料（僅存此瀏覽器本機）</span>
+            </label>
+            <div class="profile-actions">
+              <button id="newReceiptBtn" type="button" class="btn-secondary btn-compact" data-i18n="newReceiptBtn">
+                開新單據（保留個資）
+              </button>
+              <button id="clearPersonalBtn" type="button" class="btn-danger-ghost" data-i18n="clearPersonalBtn">
+                清除本機個資
+              </button>
+              <div id="clearConfirmBox" class="confirm-inline" hidden>
+                <span data-i18n="clearConfirmText">清除本機已存資料與目前表單？</span>
+                <button id="clearConfirmYes" type="button" class="btn-danger" data-i18n="confirmYes">確認清除</button>
+                <button id="clearConfirmNo" type="button" class="btn-ghost" data-i18n="cancel">取消</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Attachments & Anti-Theft Watermark -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="secAttach">證件與存摺附件（防盜浮水印）</h2>
+            <span class="mini-note" data-i18n="memOnlyNote">僅暫存此頁，關閉即清除</span>
+          </div>
+
+          <div class="watermark-controls">
+            <div class="field">
+              <label for="watermarkText" class="field-label" data-i18n="watermarkTextLabel">浮水印文字</label>
+              <input id="watermarkText" type="text" placeholder="僅供 XX 公司請款使用" data-i18n-placeholder="phWatermarkText">
+            </div>
+            <div class="wm-options">
+              <label class="check-row compact">
+                <input id="watermarkEnabled" type="checkbox" checked>
+                <span data-i18n="watermarkEnableLabel">自動加上浮水印</span>
+              </label>
+              <select id="watermarkStyle" class="compact-select" aria-label="浮水印樣式">
+                <option value="tile" data-i18n="wmTile">斜紋滿版</option>
+                <option value="center" data-i18n="wmCenter">中央單行</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <div class="upload-slot" data-slot="idFront">
+              <input id="fileIdFront" type="file" accept="image/*" class="sr-only">
+              <label for="fileIdFront" class="upload-drop">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <circle cx="8.5" cy="11" r="2"/>
+                  <path d="M14 10h4M14 14h3M5.5 16c.8-1.6 2-2.2 3-2.2s2.2.6 3 2.2"/>
+                </svg>
+                <strong data-i18n="slotIdFront">身分證正面</strong>
+                <small data-i18n="tapUpload">點擊選擇或拍照</small>
+              </label>
+              <div id="thumbIdFront" class="slot-preview" hidden>
+                <img id="imgThumbIdFront" alt="身分證正面浮水印預覽">
+                <div class="slot-tools">
+                  <button id="rotIdFront" type="button" class="mini-btn" aria-label="旋轉身分證正面 90 度" data-i18n="rotate">旋轉</button>
+                  <button id="delIdFront" type="button" class="mini-btn is-del" aria-label="移除身分證正面" data-i18n="remove">移除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot" data-slot="idBack">
+              <input id="fileIdBack" type="file" accept="image/*" class="sr-only">
+              <label for="fileIdBack" class="upload-drop">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <path d="M6 10h12M6 14h6"/>
+                </svg>
+                <strong data-i18n="slotIdBack">身分證反面</strong>
+                <small data-i18n="tapUpload">點擊選擇或拍照</small>
+              </label>
+              <div id="thumbIdBack" class="slot-preview" hidden>
+                <img id="imgThumbIdBack" alt="身分證反面浮水印預覽">
+                <div class="slot-tools">
+                  <button id="rotIdBack" type="button" class="mini-btn" aria-label="旋轉身分證反面 90 度" data-i18n="rotate">旋轉</button>
+                  <button id="delIdBack" type="button" class="mini-btn is-del" aria-label="移除身分證反面" data-i18n="remove">移除</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="upload-slot upload-slot-wide" data-slot="passbook">
+              <input id="filePassbook" type="file" accept="image/*" class="sr-only">
+              <label for="filePassbook" class="upload-drop">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 6h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1z"/>
+                  <path d="M3 10h18M7 15h4M15 15h2"/>
+                </svg>
+                <strong data-i18n="slotPassbook">存摺封面</strong>
+                <small data-i18n="tapUpload">點擊選擇或拍照</small>
+              </label>
+              <div id="thumbPassbook" class="slot-preview" hidden>
+                <img id="imgThumbPassbook" alt="存摺封面浮水印預覽">
+                <div class="slot-tools">
+                  <button id="rotPassbook" type="button" class="mini-btn" aria-label="旋轉存摺封面 90 度" data-i18n="rotate">旋轉</button>
+                  <button id="delPassbook" type="button" class="mini-btn is-del" aria-label="移除存摺封面" data-i18n="remove">移除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Handwritten Signature Pad -->
+        <article class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="secSign">領款人手寫簽名</h2>
+            <div class="pen-colors" role="group" aria-label="筆色">
+              <button id="penBlack" type="button" class="pen-dot is-active" style="--pen:#1c201e" aria-label="墨黑"></button>
+              <button id="penBlue" type="button" class="pen-dot" style="--pen:#1b4079" aria-label="深藍"></button>
+            </div>
+          </div>
+
+          <div class="sig-pad-wrap">
+            <canvas id="signatureCanvas" width="720" height="220" aria-label="手寫簽名板"></canvas>
+            <span id="sigPlaceholder" class="sig-placeholder" data-i18n="sigPlaceholder">請在此以滑鼠或手指簽名</span>
+          </div>
+
+          <div class="sig-actions">
+            <button id="sigUndo" type="button" class="btn-secondary" data-i18n="sigUndo">撤銷一筆</button>
+            <button id="sigClear" type="button" class="btn-secondary" data-i18n="sigClear">清除重簽</button>
+            <span id="sigStatus" class="mini-note" data-i18n="sigEmpty">尚未簽名</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- RIGHT: LIVE A4 PREVIEW & EXPORT -->
+      <section class="preview-col" aria-label="A4 單據預覽與匯出">
+        <div class="export-bar no-print">
+          <button id="btnPrint" type="button" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="7"/>
+            </svg>
+            <span data-i18n="btnPrint">列印 / 存 PDF</span>
+          </button>
+          <button id="btnExportPng" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+            <span data-i18n="btnPng">匯出 A4 PNG</span>
+          </button>
+          <button id="btnCopySummary" type="button" class="btn-ghost-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span data-i18n="btnCopy">複製摘要</span>
+          </button>
+        </div>
+
+        <div class="paper-stage">
+          <div id="a4Sheet" class="a4-sheet">
+            <div class="sheet-head">
+              <div class="sheet-sub-left">零上傳本機生成</div>
+              <h2 class="sheet-title">勞 務 報 酬 單</h2>
+              <div class="sheet-sub-right">
+                <div>填表日期：<span id="pvPayDate">—</span></div>
+                <div id="pvReceiptNoWrap" hidden>單據編號：<span id="pvReceiptNo"></span></div>
+              </div>
+            </div>
+
+            <table class="sheet-table">
+              <tbody>
+                <tr>
+                  <th class="k">給付單位</th>
+                  <td id="pvPayerName" class="v-wide">（未填寫）</td>
+                  <th class="k">統一編號</th>
+                  <td id="pvPayerTaxId" class="v-narrow mono">—</td>
+                </tr>
+                <tr>
+                  <th class="k">所得類別</th>
+                  <td colspan="3" class="type-checks">
+                    <span id="pvCheck9A" class="pv-check is-checked"><span class="box"></span>9A 執行業務所得</span>
+                    <span id="pvCheck9B" class="pv-check"><span class="box"></span>9B 稿費／演講費</span>
+                    <span id="pvCheck50" class="pv-check"><span class="box"></span>50 兼職薪資所得</span>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="k">領款項目</th>
+                  <td id="pvProjectTitle" class="v-wide">（未填寫項目名稱）</td>
+                  <th class="k">服務期間</th>
+                  <td id="pvServicePeriod" class="v-narrow">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="sheet-table sheet-mt">
+              <thead>
+                <tr>
+                  <th style="width:24%">計算項目</th>
+                  <th style="width:21%; text-align:right">金額（NT$）</th>
+                  <th>計算說明與門檻判定</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>應領金額（給付總額）</strong></td>
+                  <td id="pvGross" class="num-right">0</td>
+                  <td id="pvTaxYearNote" class="muted-cell">適用 2026 年度稅法門檻（境內居住者）</td>
+                </tr>
+                <tr>
+                  <td>代扣所得稅</td>
+                  <td id="pvTax" class="num-right">0</td>
+                  <td id="pvTaxDesc" class="muted-cell">—</td>
+                </tr>
+                <tr>
+                  <td>代扣二代健保補充保費</td>
+                  <td id="pvNhi" class="num-right">0</td>
+                  <td id="pvNhiDesc" class="muted-cell">—</td>
+                </tr>
+                <tr>
+                  <td>代扣合計</td>
+                  <td id="pvDeduction" class="num-right">0</td>
+                  <td class="muted-cell">由給付單位依法代為扣繳並開立扣繳憑單</td>
+                </tr>
+                <tr class="net-row">
+                  <td><strong>實領金額</strong></td>
+                  <td id="pvNet" class="num-right net-num">NT$ 0</td>
+                  <td id="pvChinese" class="net-zh">新台幣 零元整</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table class="sheet-table sheet-mt">
+              <tbody>
+                <tr>
+                  <th class="k">領款人姓名</th>
+                  <td id="pvPayeeName">—</td>
+                  <th class="k">身分證字號</th>
+                  <td id="pvPayeeId" class="mono">—</td>
+                </tr>
+                <tr>
+                  <th class="k">聯絡電話</th>
+                  <td id="pvPayeePhone" class="mono">—</td>
+                  <th class="k">匯款銀行</th>
+                  <td id="pvBankName">—</td>
+                </tr>
+                <tr>
+                  <th class="k">戶名</th>
+                  <td id="pvBankAccountName">—</td>
+                  <th class="k">匯款帳號</th>
+                  <td id="pvBankAccount" class="mono">—</td>
+                </tr>
+                <tr>
+                  <th class="k">戶籍／通訊地址</th>
+                  <td colspan="3" id="pvPayeeAddress">—</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="sheet-attachments sheet-mt">
+              <div class="att-box">
+                <div class="att-head">身分證正面影本黏貼處</div>
+                <div class="att-body">
+                  <img id="pvImgIdFront" alt="身分證正面" hidden>
+                  <span id="pvEmptyIdFront" class="att-empty">（未附圖／可於本機匯入並加防盜浮水印）</span>
+                </div>
+              </div>
+              <div class="att-box">
+                <div class="att-head">身分證反面影本黏貼處</div>
+                <div class="att-body">
+                  <img id="pvImgIdBack" alt="身分證反面" hidden>
+                  <span id="pvEmptyIdBack" class="att-empty">（未附圖／可於本機匯入並加防盜浮水印）</span>
+                </div>
+              </div>
+              <div class="att-box att-wide">
+                <div class="att-head">存摺封面影本黏貼處（須清晰顯示銀行代碼、分行、戶名與帳號）</div>
+                <div class="att-body att-body-wide">
+                  <img id="pvImgPassbook" alt="存摺封面" hidden>
+                  <span id="pvEmptyPassbook" class="att-empty">（未附圖／可於本機匯入並加防盜浮水印）</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="sheet-sign sheet-mt">
+              <div class="sign-left">
+                <p class="legal-line">茲收到上列勞務報酬無誤，本人確認所得資料正確，同意給付單位依法申報各類所得扣繳憑單。</p>
+                <div class="sig-line">
+                  <span class="sig-label">領款人簽章：</span>
+                  <div class="sig-img-slot">
+                    <img id="pvSignature" alt="領款人手寫簽名" hidden>
+                    <span id="pvSigEmpty" class="att-empty">（請於此簽名或蓋章）</span>
+                  </div>
+                </div>
+                <div class="sig-date">簽署日期：<span id="pvSignDate">—</span></div>
+              </div>
+              <div class="sign-right">
+                <div class="reviewer-cell">
+                  <div class="rev-head">經手人</div>
+                  <div class="rev-space"></div>
+                </div>
+                <div class="reviewer-cell">
+                  <div class="rev-head">主管／財務核章</div>
+                  <div class="rev-space"></div>
+                </div>
+              </div>
+            </div>
+
+            <div id="pvNotes" class="sheet-notes" hidden></div>
+            <div class="sheet-footer">
+              本表單由「零上傳勞報單」100% 本機端生成，所有個資與證件影本未經任何伺服器傳輸。稅務試算依台灣公告門檻供參考，實際金額以給付單位核定為準。
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Sticky Summary Bar -->
+    <div id="mobileBar" class="mobile-bar no-print">
+      <div>
+        <small data-i18n="calcNet">實領金額</small>
+        <strong id="mobileNet" class="num" dir="ltr">NT$ 0</strong>
+      </div>
+      <button id="mobileQuickPreview" type="button" class="btn-primary" data-i18n="mobilePreviewBtn">預覽並匯出</button>
+    </div>
+  </div>
+
+  <!-- Toast (Top Layer via Popover API, non-layout-shifting) -->
+  <div id="toast" class="toast no-print" popover="manual" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndoBtn" type="button" class="toast-undo" hidden data-i18n="toastUndo">復原</button>
+  </div>
+
+  <!-- Help Dialog (preserves all webapp-kit install, offline, history & license hooks) -->
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">使用說明</h2>
+      <button id="close" aria-label="關閉" class="icon-btn">×</button>
+    </form>
+    <div class="help-quick-bar">
+      <button id="btnShare" type="button" class="btn-secondary help-share-btn" data-i18n-title="shareTip" title="僅分享本工具網址，不含任何個人資料">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="2.5"/>
+          <circle cx="6" cy="12" r="2.5"/>
+          <circle cx="18" cy="19" r="2.5"/>
+          <path d="M8.3 10.8l7.4-4.6M8.3 13.2l7.4 4.6"/>
+        </svg>
+        <span data-i18n="btnShareRecommend">推薦這個零上傳工具給朋友</span>
+      </button>
+      <div class="help-lang-row">
+        <label for="language" data-text="language">語言</label>
+        <select id="language" aria-label="語言"></select>
+      </div>
+    </div>
+    <div class="help-section">
+      <h3 data-i18n="helpTaxTitle">台灣稅務試算規則（境內居住者）</h3>
+      <ul class="help-list">
+        <li><strong>9A 執行業務 / 9B 稿費講演</strong>：二代健保 2.11% 單次給付達 <strong>NT$20,000</strong>（含）以上計收（四捨五入）；所得稅 10% 於「應扣稅額逾 NT$2,000」（即給付額 <strong>≥ NT$20,010</strong>）時預扣。9B 另享全年 18 萬元免稅額（申報時適用）。</li>
+        <li><strong>50 兼職薪資</strong>：二代健保門檻連動基本工資（2026 年 <strong>NT$29,500</strong>／2025 年 <strong>NT$28,590</strong>）；非固定薪資所得稅 5% 門檻為 2026 年 <strong>NT$90,501</strong>／2025 年 <strong>NT$88,501</strong>。</li>
+        <li>本試算供參考，非居住者或特殊補助項目請以給付單位財務核定為準。</li>
+      </ul>
+      <h3 data-i18n="helpPrivacyTitle">零上傳隱私保證</h3>
+      <p data-i18n="helpPrivacyBody">所有金額計算、證件防盜浮水印合成、手寫簽名與 A4 PNG／PDF 匯出皆於您的瀏覽器本機端完成，零伺服器、零帳號。身分證與存摺圖片僅暫存於分頁記憶體，絕不寫入瀏覽器本機儲存空間，關閉分頁即清除。僅在您勾選「記住常用資料」時，文字欄位才會存於本機，且可隨時一鍵清除。</p>
+    </div>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure Taiwan labor remuneration tax & 2nd-gen NHI calculation engine.
+// Default rules apply to ROC residents (境內居住之個人). Zero DOM dependencies.
+const TAX_RULES = {
+  '2026': {
+    label: '2026 (115)',
+    nhiRate: 0.0211,
+    nhiFeeThreshold: 20000,       // 9A / 9B single payment >= 20,000
+    nhiSalaryThreshold: 29500,    // 50 part-time salary >= 2026 min wage 29,500
+    taxFeeRate: 0.10,             // 9A / 9B withholding rate
+    taxFeeMinTax: 2000,           // Exempt when withholding tax <= 2,000 (i.e. > 2,000 required)
+    taxSalaryRate: 0.05,          // 50 non-fixed salary withholding rate
+    taxSalaryThreshold: 90501     // 50 non-fixed salary single payment >= 90,501
+  },
+  '2025': {
+    label: '2025 (114)',
+    nhiRate: 0.0211,
+    nhiFeeThreshold: 20000,
+    nhiSalaryThreshold: 28590,    // 2025 min wage 28,590
+    taxFeeRate: 0.10,
+    taxFeeMinTax: 2000,
+    taxSalaryRate: 0.05,
+    taxSalaryThreshold: 88501     // 2025 non-fixed salary threshold
+  }
+};
+
+const INCOME_TYPES = {
+  '9A': { code: '9A', nameZh: '執行業務所得', nameEn: 'Professional Fee (9A)', descZh: '設計、攝影、顧問、工程外包等' },
+  '9B': { code: '9B', nameZh: '稿費／演講費', nameEn: 'Royalty / Lecture (9B)', descZh: '稿費、版稅、專題演講鐘點費（全年 18 萬免稅額）' },
+  '50': { code: '50', nameZh: '兼職薪資所得', nameEn: 'Part-Time Salary (50)', descZh: '臨時工、活動工讀、助教、授課鐘點費' }
+};
+
+const TW_BANKS = [
+  '004 臺灣銀行', '005 臺灣土地銀行', '006 合作金庫商業銀行', '007 第一商業銀行',
+  '008 華南商業銀行', '009 彰化商業銀行', '011 上海商業儲蓄銀行', '012 台北富邦商業銀行',
+  '013 國泰世華商業銀行', '016 高雄銀行', '017 兆豐國際商業銀行', '021 花旗(台灣)銀行',
+  '048 王道商業銀行', '050 臺灣中小企業銀行', '052 渣打國際商業銀行', '053 台中商業銀行',
+  '054 京城商業銀行', '081 匯豐(台灣)商業銀行', '102 華泰商業銀行', '103 臺灣新光商業銀行',
+  '108 陽信商業銀行', '118 板信商業銀行', '147 三信商業銀行', '700 中華郵政',
+  '803 聯邦商業銀行', '805 遠東國際商業銀行', '806 元大商業銀行', '807 永豐商業銀行',
+  '808 玉山商業銀行', '809 凱基商業銀行', '810 星展(台灣)商業銀行', '812 台新國際商業銀行',
+  '816 安泰商業銀行', '822 中國信託商業銀行', '824 連線商業銀行(LINE Bank)', '826 樂天國際商業銀行'
+];
+
+function formatTWD(value) {
+  const n = Math.round(Number(value) || 0);
+  return n.toLocaleString('en-US');
+}
+
+function calcReceipt(input = {}) {
+  const grossRaw = Number(input.gross);
+  const gross = Number.isFinite(grossRaw) && grossRaw > 0 ? Math.floor(grossRaw) : 0;
+  const type = Object.hasOwn(INCOME_TYPES, input.incomeType) ? input.incomeType : '9A';
+  const year = Object.hasOwn(TAX_RULES, String(input.taxYear)) ? String(input.taxYear) : '2026';
+  const rule = TAX_RULES[year];
+  const nhiExempt = Boolean(input.nhiExempt);
+
+  let nhiThreshold = type === '50' ? rule.nhiSalaryThreshold : rule.nhiFeeThreshold;
+  let nhiApplicable = false;
+  let nhi = 0;
+  let nhiReason = 'below';
+
+  if (gross === 0) {
+    nhiReason = 'zero';
+  } else if (nhiExempt) {
+    nhiReason = 'exempt';
+  } else if (gross >= nhiThreshold) {
+    nhiApplicable = true;
+    // NHI Act: rounded to the nearest integer NT$ (四捨五入)
+    nhi = Math.round(gross * rule.nhiRate);
+    nhiReason = 'applied';
+  }
+
+  let taxRate = type === '50' ? rule.taxSalaryRate : rule.taxFeeRate;
+  let taxThreshold = type === '50' ? rule.taxSalaryThreshold : 20000;
+  let taxApplicable = false;
+  let tax = 0;
+  let taxReason = 'below';
+
+  if (gross === 0) {
+    taxReason = 'zero';
+  } else if (type === '50') {
+    if (gross >= rule.taxSalaryThreshold) {
+      taxApplicable = true;
+      tax = Math.floor(gross * rule.taxSalaryRate);
+      taxReason = 'applied';
+    }
+  } else {
+    // Income tax withholding standard: exempt if withholding tax <= NT$2,000
+    const candidate = Math.floor(gross * rule.taxFeeRate);
+    if (candidate > rule.taxFeeMinTax) {
+      taxApplicable = true;
+      tax = candidate;
+      taxReason = 'applied';
+    }
+  }
+
+  const totalDeduction = nhi + tax;
+  const net = Math.max(0, gross - totalDeduction);
+
+  return {
+    gross,
+    incomeType: type,
+    taxYear: year,
+    nhiRate: rule.nhiRate,
+    nhiThreshold,
+    nhiExempt,
+    nhiApplicable,
+    nhi,
+    nhiReason,
+    taxRate,
+    taxThreshold,
+    taxApplicable,
+    tax,
+    taxReason,
+    totalDeduction,
+    net
+  };
+}
+
+// Find the smallest integer gross amount whose resulting net pay >= targetNet.
+// Uses binary search on a generous upper bound, then scans near threshold discontinuities.
+function reverseGrossFromNet(targetNetInput, options = {}) {
+  const target = Math.floor(Number(targetNetInput));
+  if (!Number.isFinite(target) || target <= 0) return null;
+  const opts = { incomeType: options.incomeType, taxYear: options.taxYear, nhiExempt: options.nhiExempt };
+  // Quick exact check: if target itself has no deductions, return target directly.
+  if (calcReceipt({ ...opts, gross: target }).net === target) {
+    return calcReceipt({ ...opts, gross: target });
+  }
+  const hiBound = Math.ceil(target / 0.85) + 5000;
+  let best = null;
+  let exact = null;
+  // Walk upward from target to hiBound? Bounded range is small for typical fees; use smart narrow bands.
+  // Because deductions jump upward at thresholds (20000, 20010, 28590/29500, 88501/90501),
+  // piecewise-linear search over each continuous bracket finds the exact match in O(1).
+  const year = Object.hasOwn(TAX_RULES, String(opts.taxYear)) ? String(opts.taxYear) : '2026';
+  const rule = TAX_RULES[year];
+  const type = Object.hasOwn(INCOME_TYPES, opts.incomeType) ? opts.incomeType : '9A';
+  const cuts = [0, rule.nhiFeeThreshold, 20010, rule.nhiSalaryThreshold, rule.taxSalaryThreshold, hiBound + 1]
+    .filter((v, i, a) => v >= target && v <= hiBound + 1 && a.indexOf(v) === i)
+    .sort((a, b) => a - b);
+  const starts = [target, ...cuts];
+
+  for (let i = 0; i < starts.length - 1; i++) {
+    const loStart = starts[i];
+    const hiEnd = starts[i + 1] - 1;
+    if (loStart > hiEnd) continue;
+    const rateCheck = calcReceipt({ ...opts, gross: loStart });
+    const effRate = (rateCheck.nhiApplicable ? rule.nhiRate : 0) + (rateCheck.taxApplicable ? (type === '50' ? rule.taxSalaryRate : rule.taxFeeRate) : 0);
+    const est = Math.min(hiEnd, Math.max(loStart, Math.floor(target / (1 - effRate))));
+    for (let g = Math.max(loStart, est - 5); g <= Math.min(hiEnd, est + 8); g++) {
+      const r = calcReceipt({ ...opts, gross: g });
+      if (r.net === target) { exact = r; break; }
+      if (r.net > target && (!best || r.net < best.net || (r.net === best.net && r.gross < best.gross))) {
+        best = r;
+      }
+    }
+    if (exact) break;
+  }
+  return exact || best || calcReceipt({ ...opts, gross: Math.ceil(target / 0.8789) });
+}
+
+// Convert non-negative integer NT$ to Taiwan formal uppercase Chinese currency string.
+function toChineseCurrency(amount) {
+  const n = Math.floor(Number(amount));
+  if (!Number.isFinite(n) || n <= 0) return '零元整';
+  const digits = ['零', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖'];
+  const units = ['', '拾', '佰', '仟'];
+  const sections = ['', '萬', '億', '兆'];
+
+  const str = String(n);
+  const groups = [];
+  for (let i = str.length; i > 0; i -= 4) {
+    groups.unshift(str.slice(Math.max(0, i - 4), i));
+  }
+
+  let out = '';
+  let zeroPending = false;
+  for (let g = 0; g < groups.length; g++) {
+    const group = groups[g].padStart(4, '0');
+    const secIdx = groups.length - 1 - g;
+    let groupText = '';
+    let groupHasNonZero = false;
+    let innerZero = false;
+
+    for (let i = 0; i < 4; i++) {
+      const d = Number(group[i]);
+      if (d === 0) {
+        if (groupHasNonZero) innerZero = true;
+      } else {
+        if (!groupHasNonZero && out && (zeroPending || group[0] === '0')) {
+          out += '零';
+          zeroPending = false;
+        }
+        if (innerZero) {
+          groupText += '零';
+          innerZero = false;
+        }
+        groupText += digits[d] + units[3 - i];
+        groupHasNonZero = true;
+      }
+    }
+    if (groupHasNonZero) {
+      out += groupText + (sections[secIdx] || '');
+      if (group[3] === '0') zeroPending = true;
+    } else if (out) {
+      zeroPending = true;
+    }
+  }
+  return (out || '零') + '元整';
+}
+
+// Non-blocking Taiwan National ID / New-style ARC checksum check.
+function validateTaiwanId(raw) {
+  const id = String(raw || '').trim().toUpperCase();
+  if (!id) return { state: 'empty' };
+  const letterMap = {
+    A:10, B:11, C:12, D:13, E:14, F:15, G:16, H:17, I:34, J:18, K:19, L:20, M:21,
+    N:22, O:35, P:23, Q:24, R:25, S:26, T:27, U:28, V:29, W:32, X:30, Y:31, Z:33
+  };
+  if (/^[A-Z][1289]\d{8}$/.test(id)) {
+    const code = letterMap[id[0]];
+    const weights = [1, 9, 8, 7, 6, 5, 4, 3, 2, 1, 1];
+    const nums = [Math.floor(code / 10), code % 10, ...id.slice(1).split('').map(Number)];
+    const sum = nums.reduce((acc, v, i) => acc + v * weights[i], 0);
+    return { state: sum % 10 === 0 ? 'valid' : 'warn' };
+  }
+  return { state: 'warn' };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    TAX_RULES,
+    INCOME_TYPES,
+    TW_BANKS,
+    formatTWD,
+    calcReceipt,
+    reverseGrossFromNet,
+    toChineseCurrency,
+    validateTaiwanId
+  };
+}
+</script>
+<script>
+'use strict';
+
+// Client-side Canvas watermarked image compositor & A4 (1240 x 1754 @ 150 DPI) PNG renderer.
+// 100% local, zero external libraries.
+
+function loadImageElement(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(Error('Failed to decode image'));
+    img.setAttribute('src', src);
+  });
+}
+
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Resize and stamp a tiled/single anti-theft watermark directly onto a local canvas image.
+ * Returns a JPEG data URL kept in memory only (never uploaded or saved).
+ */
+async function renderWatermarkedImage(rawDataUrl, options = {}) {
+  const img = await loadImageElement(rawDataUrl);
+  const rotation = ((Number(options.rotation) || 0) % 360 + 360) % 360;
+  const maxSide = 1200;
+  const swap = rotation === 90 || rotation === 270;
+  const origW = swap ? img.naturalHeight : img.naturalWidth;
+  const origH = swap ? img.naturalWidth : img.naturalHeight;
+  const scale = Math.min(1, maxSide / Math.max(origW, origH, 1));
+  const width = Math.max(1, Math.round(origW * scale));
+  const height = Math.max(1, Math.round(origH * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate((rotation * Math.PI) / 180);
+  const drawW = swap ? height : width;
+  const drawH = swap ? width : height;
+  ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+  ctx.restore();
+
+  const text = String(options.text || '').trim();
+  const enabled = options.enabled !== false && text.length > 0;
+  const style = options.style === 'center' ? 'center' : 'tile';
+
+  if (enabled) {
+    const fontFamily = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    if (style === 'center') {
+      const fontSize = Math.max(18, Math.round(Math.min(width, height) * 0.085));
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate(-0.32);
+      ctx.font = `700 ${fontSize}px ${fontFamily}`;
+      ctx.lineWidth = Math.max(2, fontSize * 0.12);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
+      ctx.fillStyle = 'rgba(35, 38, 36, 0.34)';
+      ctx.strokeText(text, 0, 0);
+      ctx.fillText(text, 0, 0);
+    } else {
+      const fontSize = Math.max(14, Math.round(Math.min(width, height) * 0.052));
+      ctx.font = `700 ${fontSize}px ${fontFamily}`;
+      const metrics = ctx.measureText(text);
+      const stepX = Math.max(metrics.width + fontSize * 2.1, width * 0.36);
+      const stepY = Math.max(fontSize * 3.1, height * 0.23);
+      const diag = Math.hypot(width, height);
+      ctx.translate(width / 2, height / 2);
+      ctx.rotate(-0.42);
+      ctx.lineWidth = Math.max(1.5, fontSize * 0.08);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+      ctx.fillStyle = 'rgba(35, 38, 36, 0.26)';
+      let row = 0;
+      for (let y = -diag / 2; y <= diag / 2; y += stepY) {
+        const offset = (row % 2) * (stepX / 2);
+        for (let x = -diag / 2 - stepX; x <= diag / 2 + stepX; x += stepX) {
+          ctx.strokeText(text, x + offset, y);
+          ctx.fillText(text, x + offset, y);
+        }
+        row++;
+      }
+    }
+    ctx.restore();
+  }
+
+  return canvas.toDataURL('image/jpeg', 0.88);
+}
+
+function drawFittedImage(ctx, img, x, y, w, h, pad = 6) {
+  const innerW = w - pad * 2;
+  const innerH = h - pad * 2;
+  const ratio = Math.min(innerW / img.naturalWidth, innerH / img.naturalHeight);
+  const drawW = img.naturalWidth * ratio;
+  const drawH = img.naturalHeight * ratio;
+  const dx = x + (w - drawW) / 2;
+  const dy = y + (h - drawH) / 2;
+  ctx.drawImage(img, dx, dy, drawW, drawH);
+}
+
+function wrapTextLines(ctx, text, maxWidth) {
+  const chars = Array.from(String(text || ''));
+  const lines = [];
+  let line = '';
+  for (const ch of chars) {
+    if (ch === '\n') {
+      lines.push(line);
+      line = '';
+      continue;
+    }
+    const test = line + ch;
+    if (line && ctx.measureText(test).width > maxWidth) {
+      lines.push(line);
+      line = ch;
+    } else {
+      line = test;
+    }
+  }
+  if (line || !lines.length) lines.push(line);
+  return lines;
+}
+
+/**
+ * Draw a crisp, print-ready A4 (1240 x 1754 px @ 150 DPI) Taiwan Labor Receipt PNG.
+ */
+async function exportReceiptPNG(state, calc, images) {
+  const W = 1240;
+  const H = 1754;
+  const M = 68; // outer margin
+  const CW = W - M * 2; // 1104 content width
+  const font = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif';
+  const mono = 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Crisp paper background
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const ink = '#1f2321';
+  const muted = '#59615c';
+  const border = '#2f3532';
+  const softLine = '#b7b9b2';
+  const shade = '#f4f3ee';
+
+  const setText = (size, weight = 400, color = ink, fam = font) => {
+    ctx.font = `${weight} ${size}px ${fam}`;
+    ctx.fillStyle = color;
+  };
+  const cellBox = (x, y, w, h, fill) => {
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, w, h);
+    }
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x, y, w, h);
+  };
+
+  let y = 58;
+
+  // Header Title
+  setText(38, 700, ink);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('勞 務 報 酬 單', W / 2, y + 20);
+
+  setText(16, 400, muted);
+  ctx.textAlign = 'right';
+  const dateStr = state.payDate || new Date().toISOString().slice(0, 10);
+  ctx.fillText(`填表日期：${dateStr}`, M + CW, y + 8);
+  if (state.receiptNo) {
+    ctx.fillText(`單據編號：${state.receiptNo}`, M + CW, y + 32);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillText('零上傳本機生成', M, y + 32);
+  y += 62;
+
+  // Top thick rule
+  ctx.fillStyle = ink;
+  ctx.fillRect(M, y, CW, 3);
+  y += 14;
+
+  // Row 1: Payer Unit + Tax ID
+  const payerH = 54;
+  cellBox(M, y, 160, payerH, shade);
+  cellBox(M + 160, y, 540, payerH);
+  cellBox(M + 700, y, 150, payerH, shade);
+  cellBox(M + 850, y, CW - 850, payerH);
+  ctx.textBaseline = 'middle';
+  setText(18, 600);
+  ctx.textAlign = 'center';
+  ctx.fillText('給付單位', M + 80, y + payerH / 2);
+  ctx.fillText('統一編號', M + 775, y + payerH / 2);
+  setText(20, 500);
+  ctx.textAlign = 'left';
+  ctx.fillText(state.payerName || '（未填寫）', M + 178, y + payerH / 2, 508);
+  setText(20, 500, ink, mono);
+  ctx.fillText(state.payerTaxId || '—', M + 868, y + payerH / 2, 220);
+  y += payerH;
+
+  // Row 2: Income Type
+  const typeH = 56;
+  cellBox(M, y, 160, typeH, shade);
+  cellBox(M + 160, y, CW - 160, typeH);
+  setText(18, 600);
+  ctx.textAlign = 'center';
+  ctx.fillText('所得類別', M + 80, y + typeH / 2);
+  ctx.textAlign = 'left';
+  const types = [
+    { code: '9A', label: '9A 執行業務所得' },
+    { code: '9B', label: '9B 稿費／演講費' },
+    { code: '50', label: '50 兼職薪資所得' }
+  ];
+  let tx = M + 182;
+  for (const item of types) {
+    const checked = calc.incomeType === item.code;
+    ctx.strokeStyle = border;
+    ctx.lineWidth = 1.8;
+    ctx.strokeRect(tx, y + 17, 22, 22);
+    if (checked) {
+      ctx.fillStyle = '#2f5241';
+      ctx.fillRect(tx + 3, y + 20, 16, 16);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(tx + 6, y + 28);
+      ctx.lineTo(tx + 10, y + 32);
+      ctx.lineTo(tx + 17, y + 23);
+      ctx.stroke();
+    }
+    setText(18, checked ? 700 : 400, checked ? ink : muted);
+    ctx.fillText(item.label, tx + 32, y + typeH / 2);
+    tx += 296;
+  }
+  y += typeH;
+
+  // Row 3: Item Description & Service Period
+  const descH = 92;
+  cellBox(M, y, 160, descH, shade);
+  cellBox(M + 160, y, 540, descH);
+  cellBox(M + 700, y, 150, descH, shade);
+  cellBox(M + 850, y, CW - 850, descH);
+  setText(18, 600);
+  ctx.textAlign = 'center';
+  ctx.fillText('領款項目', M + 80, y + descH / 2);
+  ctx.fillText('服務期間', M + 775, y + descH / 2);
+  setText(19, 400);
+  ctx.textAlign = 'left';
+  const rawDescLines = wrapTextLines(ctx, state.projectTitle || '（未填寫項目名稱）', 504);
+  const descLines = rawDescLines.slice(0, 3);
+  if (rawDescLines.length > 3) {
+    descLines[2] = descLines[2].replace(/.$/, '…');
+  }
+  const descStartY = y + descH / 2 - ((descLines.length - 1) * 24) / 2;
+  descLines.forEach((ln, idx) => ctx.fillText(ln, M + 178, descStartY + idx * 24));
+  setText(18, 400);
+  ctx.fillText(state.servicePeriod || dateStr, M + 868, y + descH / 2, 224);
+  y += descH + 14;
+
+  // Amount & Withholding Table
+  const amtCols = [260, 220, CW - 480];
+  const hdrH = 42;
+  const rowH = 48;
+  const headers = ['計算項目', '金額（NT$）', '計算說明與門檻判定'];
+  let ax = M;
+  headers.forEach((label, idx) => {
+    cellBox(ax, y, amtCols[idx], hdrH, '#e9e8e1');
+    setText(17, 700);
+    ctx.textAlign = idx === 1 ? 'right' : 'center';
+    ctx.fillText(label, idx === 1 ? ax + amtCols[idx] - 18 : ax + amtCols[idx] / 2, y + hdrH / 2);
+    ax += amtCols[idx];
+  });
+  y += hdrH;
+
+  const taxDesc = calc.gross === 0 ? '尚未輸入給付金額'
+    : calc.taxApplicable
+      ? (calc.incomeType === '50'
+        ? `達 ${calc.taxYear} 年門檻 $${formatTWD(calc.taxThreshold)}，預扣 5%`
+        : `扣繳稅額逾 $2,000，預扣 10%`)
+      : (calc.incomeType === '50'
+        ? `未達 ${calc.taxYear} 年門檻 $${formatTWD(calc.taxThreshold)}，免預扣`
+        : `應扣稅額未逾 $2,000，免預扣`);
+
+  const nhiDesc = calc.gross === 0 ? '尚未輸入給付金額'
+    : calc.nhiExempt ? '已勾選免扣（如職業工會投保／附證明）'
+    : calc.nhiApplicable
+      ? `達門檻 $${formatTWD(calc.nhiThreshold)}，按 2.11% 四捨五入`
+      : `未達門檻 $${formatTWD(calc.nhiThreshold)}，免扣補充保費`;
+
+  const amtRows = [
+    { label: '應領金額（給付總額）', amount: formatTWD(calc.gross), note: `適用 ${calc.taxYear} 年度稅法門檻（境內居住者）`, bold: true },
+    { label: '代扣所得稅', amount: calc.tax > 0 ? `− ${formatTWD(calc.tax)}` : '0', note: taxDesc, bold: false },
+    { label: '代扣二代健保補充保費', amount: calc.nhi > 0 ? `− ${formatTWD(calc.nhi)}` : '0', note: nhiDesc, bold: false },
+    { label: '代扣合計', amount: calc.totalDeduction > 0 ? `− ${formatTWD(calc.totalDeduction)}` : '0', note: '由給付單位依法代為扣繳並開立扣繳憑單', bold: false },
+    { label: '實領金額', amount: `NT$ ${formatTWD(calc.net)}`, note: `新台幣 ${toChineseCurrency(calc.net)}`, bold: true, highlight: true }
+  ];
+
+  for (const row of amtRows) {
+    ax = M;
+    const h = row.highlight ? 58 : rowH;
+    const bg = row.highlight ? '#f0f4f1' : null;
+    amtCols.forEach((cw, idx) => cellBox(ax + (idx === 0 ? 0 : amtCols.slice(0, idx).reduce((a, b) => a + b, 0)), y, cw, h, bg));
+    setText(row.highlight ? 21 : 18, row.bold ? 700 : 400);
+    ctx.textAlign = 'left';
+    ctx.fillText(row.label, M + 18, y + h / 2);
+    setText(row.highlight ? 23 : 19, row.bold ? 700 : 500, row.highlight ? '#214031' : ink, mono);
+    ctx.textAlign = 'right';
+    ctx.fillText(row.amount, M + amtCols[0] + amtCols[1] - 18, y + h / 2);
+    setText(row.highlight ? 18 : 16, row.highlight ? 600 : 400, row.highlight ? '#214031' : muted);
+    ctx.textAlign = 'left';
+    ctx.fillText(row.note, M + amtCols[0] + amtCols[1] + 18, y + h / 2, amtCols[2] - 32);
+    y += h;
+  }
+  y += 14;
+
+  // Payee Info Section
+  const infoH = 48;
+  const infoGrid = [
+    ['領款人姓名', state.payeeName || '—', '身分證字號', state.payeeId || '—'],
+    ['聯絡電話', state.payeePhone || '—', '匯款銀行', state.bankName || '—'],
+    ['戶名', state.bankAccountName || state.payeeName || '—', '匯款帳號', state.bankAccount || '—']
+  ];
+  for (const [k1, v1, k2, v2] of infoGrid) {
+    cellBox(M, y, 160, infoH, shade);
+    cellBox(M + 160, y, 392, infoH);
+    cellBox(M + 552, y, 160, infoH, shade);
+    cellBox(M + 712, y, CW - 712, infoH);
+    setText(17, 600);
+    ctx.textAlign = 'center';
+    ctx.fillText(k1, M + 80, y + infoH / 2);
+    ctx.fillText(k2, M + 632, y + infoH / 2);
+    setText(18, 400);
+    ctx.textAlign = 'left';
+    ctx.fillText(v1, M + 176, y + infoH / 2, 364);
+    const useMono = k2 === '身分證字號' || k2 === '匯款帳號';
+    setText(18, 400, ink, useMono ? mono : font);
+    ctx.fillText(v2, M + 728, y + infoH / 2, CW - 744);
+    y += infoH;
+  }
+  // Full-width address row
+  cellBox(M, y, 160, infoH, shade);
+  cellBox(M + 160, y, CW - 160, infoH);
+  setText(17, 600);
+  ctx.textAlign = 'center';
+  ctx.fillText('戶籍／通訊地址', M + 80, y + infoH / 2);
+  setText(18, 400);
+  ctx.textAlign = 'left';
+  ctx.fillText(state.payeeAddress || '—', M + 176, y + infoH / 2, CW - 196);
+  y += infoH + 16;
+
+  // Attachments Area: ID Front / ID Back side by side + Passbook Cover below
+  const idGap = 20;
+  const idW = (CW - idGap) / 2;
+  const idH = 310;
+  const slots = [
+    { key: 'idFront', label: '身分證正面影本黏貼處', x: M, y, w: idW, h: idH },
+    { key: 'idBack', label: '身分證反面影本黏貼處', x: M + idW + idGap, y, w: idW, h: idH }
+  ];
+  for (const s of slots) {
+    cellBox(s.x, s.y, s.w, 34, shade);
+    setText(16, 600);
+    ctx.textAlign = 'center';
+    ctx.fillText(s.label, s.x + s.w / 2, s.y + 17);
+    ctx.save();
+    ctx.fillStyle = '#fcfcfa';
+    ctx.fillRect(s.x, s.y + 34, s.w, s.h - 34);
+    ctx.strokeStyle = softLine;
+    ctx.setLineDash([7, 5]);
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(s.x + 1, s.y + 35, s.w - 2, s.h - 36);
+    ctx.restore();
+    if (images[s.key]) {
+      const im = await loadImageElement(images[s.key]);
+      drawFittedImage(ctx, im, s.x, s.y + 34, s.w, s.h - 34, 8);
+    } else {
+      setText(15, 400, '#8c918d');
+      ctx.textAlign = 'center';
+      ctx.fillText('（未附圖／可於本機匯入並加防盜浮水印）', s.x + s.w / 2, s.y + 34 + (s.h - 34) / 2);
+    }
+  }
+  y += idH + 16;
+
+  // Passbook cover slot
+  const passH = 320;
+  cellBox(M, y, CW, 34, shade);
+  setText(16, 600);
+  ctx.textAlign = 'center';
+  ctx.fillText('存摺封面影本黏貼處（須清晰顯示銀行代碼、分行、戶名與帳號）', M + CW / 2, y + 17);
+  ctx.save();
+  ctx.fillStyle = '#fcfcfa';
+  ctx.fillRect(M, y + 34, CW, passH - 34);
+  ctx.strokeStyle = softLine;
+  ctx.setLineDash([7, 5]);
+  ctx.lineWidth = 1.4;
+  ctx.strokeRect(M + 1, y + 35, CW - 2, passH - 36);
+  ctx.restore();
+  if (images.passbook) {
+    const im = await loadImageElement(images.passbook);
+    drawFittedImage(ctx, im, M, y + 34, CW, passH - 34, 10);
+  } else {
+    setText(15, 400, '#8c918d');
+    ctx.textAlign = 'center';
+    ctx.fillText('（未附圖／可於本機匯入並加防盜浮水印）', M + CW / 2, y + 34 + (passH - 34) / 2);
+  }
+  y += passH + 16;
+
+  // Legal statement & Signature box
+  const sigBoxH = 196;
+  cellBox(M, y, 660, sigBoxH);
+  cellBox(M + 660, y, CW - 660, sigBoxH);
+
+  setText(15, 400, muted);
+  ctx.textAlign = 'left';
+  ctx.fillText('茲收到上列勞務報酬無誤，本人確認所得資料正確，同意給付單位依法申報各類所得扣繳憑單。', M + 18, y + 26, 624);
+
+  setText(16, 600, ink);
+  ctx.fillText('領款人簽章：', M + 18, y + 66);
+
+  if (state.signatureDataUrl) {
+    const sigImg = await loadImageElement(state.signatureDataUrl);
+    drawFittedImage(ctx, sigImg, M + 128, y + 48, 360, 104, 4);
+  } else {
+    setText(15, 400, '#a0a5a1');
+    ctx.fillText('（請於此簽名或蓋章）', M + 148, y + 104);
+  }
+
+  ctx.strokeStyle = softLine;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(M + 128, y + 158);
+  ctx.lineTo(M + 628, y + 158);
+  ctx.stroke();
+
+  setText(15, 400, muted);
+  ctx.fillText(`簽署日期：${dateStr}`, M + 18, y + 177);
+
+  // Right reviewer boxes
+  cellBox(M + 660, y, (CW - 660) / 2, 42, shade);
+  cellBox(M + 660 + (CW - 660) / 2, y, (CW - 660) / 2, 42, shade);
+  setText(16, 600, ink);
+  ctx.textAlign = 'center';
+  ctx.fillText('經手人', M + 660 + (CW - 660) / 4, y + 21);
+  ctx.fillText('主管／財務核章', M + 660 + ((CW - 660) * 3) / 4, y + 21);
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(M + 660 + (CW - 660) / 2, y);
+  ctx.lineTo(M + 660 + (CW - 660) / 2, y + sigBoxH);
+  ctx.stroke();
+  y += sigBoxH + 14;
+
+  // Notes footer (wrapped up to 2 lines without horizontal squashing)
+  if (state.notes) {
+    setText(14, 400, muted);
+    ctx.textAlign = 'left';
+    const rawNoteLines = wrapTextLines(ctx, `備註：${state.notes}`, CW);
+    const noteLines = rawNoteLines.slice(0, 2);
+    if (rawNoteLines.length > 2) {
+      noteLines[1] = noteLines[1].replace(/.$/, '…');
+    }
+    noteLines.forEach((ln, idx) => ctx.fillText(ln, M, y + 6 + idx * 19));
+    y += noteLines.length * 19 + 8;
+  }
+  setText(13, 400, '#727874');
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    '本表單由「零上傳勞報單」100% 本機端生成，所有個資與證件影本未經任何伺服器傳輸。稅務試算依台灣公告門檻供參考，實際金額以給付單位核定為準。',
+    W / 2,
+    H - 42,
+    CW
+  );
+
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => {
+      if (blob) resolve(blob);
+      else reject(Error('PNG export failed'));
+    }, 'image/png');
+  });
+}
+</script>
+<script>
+'use strict';
+
+// 零上傳勞報單 — 100% 本機執行主程式
+const el = id => document.getElementById(id);
+const LANG_KEY = 'labor-receipt.language';
+const PROFILE_KEY = 'labor-receipt.profile.v1';
+
+// App-specific bilingual UI labels (zh-TW primary, en complete; other 16 locales use en for Taiwan-specific terms during Beta)
+const appI18n = {
+  'zh-TW': {
+    appTitle: '零上傳勞報單',
+    zeroUpload: '100% 本機零上傳',
+    privacyTip: '所有資料僅於瀏覽器本機處理，絕不上傳伺服器',
+    tabEdit: '填寫資料',
+    tabPreview: 'A4 預覽與匯出',
+    secTax: '金額與稅務試算',
+    incomeTypeLabel: '所得類別',
+    type9AShort: '執行業務',
+    type9BShort: '稿費講演',
+    type50Short: '兼職薪資',
+    grossLabel: '給付總額（應領金額，NT$）',
+    reverseBtn: '實領反推？',
+    targetNetLabel: '希望實領金額（NT$）',
+    applyReverseBtn: '反推應領',
+    nhiExemptLabel: '免扣二代健保補充保費（如職業工會投保／附證明）',
+    calcGross: '應領金額',
+    calcTax: '預扣所得稅',
+    calcNhi: '二代健保 2.11%',
+    calcNet: '實領金額',
+    secInfo: '項目與個人資料',
+    projectLabel: '領款項目／專案名稱',
+    periodLabel: '服務期間',
+    payDateLabel: '填表／簽署日期',
+    payerNameLabel: '給付單位名稱',
+    payerTaxIdLabel: '統一編號（選填）',
+    payeeNameLabel: '領款人姓名',
+    payeeIdLabel: '身分證字號／居留證號',
+    payeePhoneLabel: '聯絡電話',
+    receiptNoLabel: '單據編號（選填）',
+    payeeAddressLabel: '戶籍／通訊地址',
+    bankNameLabel: '匯款銀行與分行',
+    bankAccountLabel: '匯款帳號',
+    bankAccountNameLabel: '戶名（留空同領款人）',
+    notesLabel: '備註（選填）',
+    rememberLabel: '記住我的常用個人資料（僅存此瀏覽器本機）',
+    savedProfileBadge: '已帶入常用個資',
+    expandProfileBtn: '展開修改',
+    collapseProfileBtn: '收合個資',
+    moreOptionalSummary: '更多選填欄位（戶名／備註）',
+    newReceiptBtn: '開新單據（保留個資）',
+    clearPersonalBtn: '清除本機個資',
+    clearConfirmText: '清除本機已存資料與目前表單？',
+    confirmYes: '確認清除',
+    cancel: '取消',
+    secAttach: '證件與存摺附件（防盜浮水印）',
+    memOnlyNote: '僅暫存此頁，關閉即清除',
+    watermarkTextLabel: '浮水印文字',
+    watermarkEnableLabel: '自動加上浮水印',
+    wmTile: '斜紋滿版',
+    wmCenter: '中央單行',
+    slotIdFront: '身分證正面',
+    slotIdBack: '身分證反面',
+    slotPassbook: '存摺封面',
+    tapUpload: '點擊選擇或拍照',
+    rotate: '旋轉',
+    remove: '移除',
+    secSign: '領款人手寫簽名',
+    sigPlaceholder: '請在此以滑鼠或手指簽名',
+    sigUndo: '撤銷一筆',
+    sigClear: '清除重簽',
+    sigEmpty: '尚未簽名',
+    sigDone: '已套用至單據',
+    btnPrint: '列印 / 存 PDF',
+    btnPng: '匯出 A4 PNG',
+    btnCopy: '複製摘要',
+    btnShare: '分享',
+    btnShareRecommend: '推薦這個零上傳工具給朋友',
+    shareTip: '僅分享本工具網址，不含任何個人資料',
+    mobilePreviewBtn: '預覽並匯出',
+    helpTaxTitle: '台灣稅務試算規則（境內居住者）',
+    helpPrivacyTitle: '零上傳隱私保證',
+    helpPrivacyBody: '所有金額計算、證件防盜浮水印合成、手寫簽名與 A4 PNG／PDF 匯出皆於您的瀏覽器本機端完成，零伺服器、零帳號。身分證與存摺圖片僅暫存於分頁記憶體，絕不寫入瀏覽器本機儲存空間，關閉分頁即清除。僅在您勾選「記住常用資料」時，文字欄位才會存於本機，且可隨時一鍵清除。',
+    moreTools: '更多小工具',
+    toastSavedProfile: '已於本機記住常用資料',
+    toastNewReceipt: '已開新單據（保留常用個資）',
+    toastUndo: '復原',
+    toastUndone: '已復原上一份單據',
+    toastCleared: '已清除所有本機個資與表單',
+    toastPngOk: '已匯出 A4 PNG 圖片',
+    toastPngFail: 'PNG 匯出失敗，請重試',
+    toastCopied: '已複製試算摘要',
+    toastCopyFail: '無法自動複製，請手動選取',
+    toastShared: '已複製乾淨的工具網址（不含個資）',
+    toastWmUpdated: '已套用防盜浮水印',
+    toastImgFail: '圖片讀取失敗，請改用 JPG / PNG',
+    idValid: '身分證／證號格式正確',
+    idWarn: '檢查碼可能不同（居留證／特殊證號仍可使用）',
+    reverseDone: '已回推最小應領金額',
+    wmDefault: '僅供請款使用',
+    wmForPayer: '僅供 {payer} 請款使用',
+    phTargetNet: '例如 30000',
+    phProjectTitle: '例如：品牌視覺設計外包費用／專題講座鐘點費',
+    phServicePeriod: '例如：2026/12/01–12/25',
+    phPayerName: '公司／單位全銜',
+    phPayerTaxId: '8 碼統編',
+    phReceiptNo: '例如：LR-2026-001',
+    phPayeeName: '真實姓名',
+    phPayeeId: 'A123456789',
+    phPayeePhone: '09xx-xxx-xxx',
+    phBankName: '例如：808 玉山商業銀行',
+    phBankAccount: '純數字帳號',
+    phPayeeAddress: '扣繳憑單寄送地址',
+    phBankAccountName: '與存摺封面相同',
+    phNotes: '其他補充說明',
+    phWatermarkText: '僅供 XX 公司請款使用'
+  },
+  en: {
+    appTitle: 'Labor Receipt',
+    zeroUpload: '100% Local · Zero Upload',
+    privacyTip: 'Processed entirely in your browser. Nothing is uploaded.',
+    tabEdit: 'Form',
+    tabPreview: 'A4 Preview',
+    secTax: 'Amount & Tax Calculation',
+    incomeTypeLabel: 'Income Category',
+    type9AShort: 'Professional',
+    type9BShort: 'Royalty / Talk',
+    type50Short: 'Part-Time',
+    grossLabel: 'Gross Amount (NT$)',
+    reverseBtn: 'Reverse from net?',
+    targetNetLabel: 'Desired Net Pay (NT$)',
+    applyReverseBtn: 'Calculate Gross',
+    nhiExemptLabel: 'Exempt from 2.11% 2nd-gen NHI (e.g. union proof)',
+    calcGross: 'Gross Amount',
+    calcTax: 'Income Tax Withheld',
+    calcNhi: '2nd-Gen NHI (2.11%)',
+    calcNet: 'Net Payout',
+    secInfo: 'Project & Payee Details',
+    projectLabel: 'Project / Service Description',
+    periodLabel: 'Service Period',
+    payDateLabel: 'Receipt Date',
+    payerNameLabel: 'Payer Organization',
+    payerTaxIdLabel: 'Tax ID (optional)',
+    payeeNameLabel: 'Payee Name',
+    payeeIdLabel: 'National ID / ARC',
+    payeePhoneLabel: 'Phone',
+    receiptNoLabel: 'Receipt No. (optional)',
+    payeeAddressLabel: 'Address',
+    bankNameLabel: 'Bank & Branch',
+    bankAccountLabel: 'Account Number',
+    bankAccountNameLabel: 'Account Holder (if different)',
+    notesLabel: 'Notes (optional)',
+    rememberLabel: 'Remember my personal details on this device only',
+    savedProfileBadge: 'Saved profile loaded',
+    expandProfileBtn: 'Edit Profile',
+    collapseProfileBtn: 'Collapse',
+    moreOptionalSummary: 'More optional fields (Account Holder / Notes)',
+    newReceiptBtn: 'New Receipt (Keep Profile)',
+    clearPersonalBtn: 'Clear Local Profile',
+    clearConfirmText: 'Clear saved local data and current form?',
+    confirmYes: 'Clear Now',
+    cancel: 'Cancel',
+    secAttach: 'ID & Passbook Attachments (Watermarked)',
+    memOnlyNote: 'Cleared when tab closes · never saved',
+    watermarkTextLabel: 'Watermark Text',
+    watermarkEnableLabel: 'Apply anti-theft watermark',
+    wmTile: 'Tiled Diagonal',
+    wmCenter: 'Single Center',
+    slotIdFront: 'ID Front',
+    slotIdBack: 'ID Back',
+    slotPassbook: 'Passbook Cover',
+    tapUpload: 'Choose or take photo',
+    rotate: 'Rotate',
+    remove: 'Remove',
+    secSign: 'Handwritten Signature',
+    sigPlaceholder: 'Sign here with mouse or finger',
+    sigUndo: 'Undo Stroke',
+    sigClear: 'Clear',
+    sigEmpty: 'Not signed yet',
+    sigDone: 'Applied to receipt',
+    btnPrint: 'Print / Save PDF',
+    btnPng: 'Export A4 PNG',
+    btnCopy: 'Copy Summary',
+    btnShare: 'Share',
+    btnShareRecommend: 'Recommend this zero-upload tool',
+    shareTip: 'Shares the clean tool link only — no personal data',
+    mobilePreviewBtn: 'Preview & Export',
+    helpTaxTitle: 'Taiwan Withholding Rules (Residents)',
+    helpPrivacyTitle: 'Zero-Upload Privacy',
+    helpPrivacyBody: 'All calculations, watermarked images, signatures, and A4 exports run locally in your browser with no server or account. ID/passbook photos stay in tab memory only (never saved to browser storage). Text fields are only stored locally if you opt in.',
+    moreTools: 'More Tools',
+    toastSavedProfile: 'Saved personal details locally',
+    toastNewReceipt: 'Started new receipt (personal details kept)',
+    toastUndo: 'Undo',
+    toastUndone: 'Restored previous receipt',
+    toastCleared: 'Cleared all saved personal data and form',
+    toastPngOk: 'Exported A4 PNG',
+    toastPngFail: 'PNG export failed. Please retry.',
+    toastCopied: 'Summary copied',
+    toastCopyFail: 'Could not copy automatically',
+    toastShared: 'Copied clean tool URL (no personal data)',
+    toastWmUpdated: 'Watermark applied',
+    toastImgFail: 'Could not read image. Try JPG or PNG.',
+    idValid: 'ID checksum looks valid',
+    idWarn: 'Checksum differs (ARC or special ID is still allowed)',
+    reverseDone: 'Calculated minimum gross amount',
+    wmDefault: 'For payment verification only',
+    wmForPayer: 'For {payer} payment only',
+    phTargetNet: 'e.g. 30000',
+    phProjectTitle: 'e.g. Brand Design / Guest Lecture Fee',
+    phServicePeriod: 'e.g. 2026/12/01–12/25',
+    phPayerName: 'Company / Organization name',
+    phPayerTaxId: '8-digit Tax ID',
+    phReceiptNo: 'e.g. LR-2026-001',
+    phPayeeName: 'Full legal name',
+    phPayeeId: 'A123456789',
+    phPayeePhone: '09xx-xxx-xxx',
+    phBankName: 'e.g. 808 E.SUN Bank',
+    phBankAccount: 'Account digits only',
+    phPayeeAddress: 'Mailing / tax slip address',
+    phBankAccountName: 'Match passbook cover',
+    phNotes: 'Additional notes',
+    phWatermarkText: 'For Company X payment only'
+  }
+};
+
+// Default Taiwan date YYYY-MM-DD in local timezone
+function todayISO() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+const defaultState = () => ({
+  incomeType: '9A',
+  taxYear: '2026',
+  gross: 30000,
+  nhiExempt: false,
+  projectTitle: '',
+  servicePeriod: '',
+  payDate: todayISO(),
+  receiptNo: '',
+  payerName: '',
+  payerTaxId: '',
+  payeeName: '',
+  payeeId: '',
+  payeePhone: '',
+  payeeAddress: '',
+  bankName: '',
+  bankAccount: '',
+  bankAccountName: '',
+  notes: '',
+  watermarkText: '僅供請款使用',
+  watermarkAutoSync: true,
+  watermarkEnabled: true,
+  watermarkStyle: 'tile',
+  rememberProfile: false,
+  signatureDataUrl: ''
+});
+
+let state = defaultState();
+
+// Sensitive image attachments remain in memory only — never persisted!
+const rawAttachments = { idFront: null, idBack: null, passbook: null };
+const rotations = { idFront: 0, idBack: 0, passbook: 0 };
+const watermarkedImages = { idFront: null, idBack: null, passbook: null };
+
+let toastTimer = null;
+let pendingUndo = null;
+let currentLang = 'zh-TW';
+let profileCollapsed = false;
+
+// Signature strokes history (each stroke = array of {x, y})
+let sigStrokes = [];
+let activeStroke = null;
+let penColor = '#1c201e';
+
+// Guard for site.js manual update reload
+function hasUnsavedReceipt() {
+  return Boolean(
+    state.payeeName || state.projectTitle || state.payerName ||
+    rawAttachments.idFront || rawAttachments.idBack || rawAttachments.passbook ||
+    sigStrokes.length > 0
+  );
+}
+
+// Language setup: Taiwan-first default (zh-TW) for labor-receipt Beta, keeping ?lang= & manual choice support
+function readSavedLang() {
+  try { return matchLanguage(localStorage.getItem('archive:labor-receipt:v002:' + LANG_KEY)); } catch { return undefined; }
+}
+let langChoice = matchLanguage(new URLSearchParams(location.search).get('lang')) || readSavedLang();
+
+function resolveActiveLang() {
+  if (langChoice) return langChoice;
+  const primary = navigator.languages?.[0] || navigator.language || '';
+  if (!primary) return 'zh-TW';
+  const matched = matchLanguage(primary);
+  // Default to zh-TW for Taiwan-focused tool when browser prefers zh-TW/unspecified/non-matching locale
+  if (!matched || matched === 'zh-TW') return 'zh-TW';
+  return matched;
+}
+
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const SUPPORTED_UI_LANGS = ['zh-TW', 'en'];
+language.add(new Option('', 'auto'));
+for (const code of SUPPORTED_UI_LANGS) {
+  if (messages[code]) language.add(new Option(messages[code].name, code));
+}
+if (langChoice && !SUPPORTED_UI_LANGS.includes(langChoice) && messages[langChoice]) {
+  language.add(new Option(messages[langChoice].name, langChoice));
+}
+
+function uiText(key) {
+  const dict = appI18n[currentLang] || appI18n.en;
+  return dict[key] ?? appI18n['zh-TW'][key] ?? key;
+}
+
+function hideToast() {
+  const node = el('toast');
+  clearTimeout(toastTimer);
+  pendingUndo = null;
+  el('toastUndoBtn').hidden = true;
+  if (typeof node.hidePopover === 'function') {
+    try { node.hidePopover(); } catch {}
+  }
+  node.hidden = true;
+}
+
+function showToast(msg, options = {}) {
+  const node = el('toast');
+  const textNode = el('toastText');
+  const undoBtn = el('toastUndoBtn');
+  textNode.textContent = msg;
+  pendingUndo = typeof options.undo === 'function' ? options.undo : null;
+  undoBtn.hidden = !pendingUndo;
+  node.hidden = false;
+  if (typeof node.showPopover === 'function') {
+    try { node.hidePopover(); } catch {}
+    try { node.showPopover(); } catch {}
+  }
+  clearTimeout(toastTimer);
+  const duration = options.duration || (pendingUndo ? 5000 : 2100);
+  toastTimer = setTimeout(hideToast, duration);
+}
+
+el('toastUndoBtn').onclick = () => {
+  const fn = pendingUndo;
+  hideToast();
+  if (fn) fn();
+};
+
+function translate() {
+  currentLang = resolveActiveLang();
+  const t = messages[currentLang] || messages['zh-TW'];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  document.title = uiText('appTitle');
+  language.options[0].textContent = t.auto;
+  language.value = langChoice || 'auto';
+  el('language').setAttribute('aria-label', t.language);
+  el('help').setAttribute('aria-label', t.help);
+  el('close').setAttribute('aria-label', t.close);
+  el('version').textContent = RELEASE + ' · Beta';
+  for (const node of document.querySelectorAll('[data-text]')) {
+    node.textContent = t[node.dataset.text] || messages.en[node.dataset.text] || '';
+  }
+  for (const node of document.querySelectorAll('[data-i18n]')) {
+    node.textContent = uiText(node.dataset.i18n);
+  }
+  for (const node of document.querySelectorAll('[data-i18n-title]')) {
+    node.title = uiText(node.dataset.i18nTitle);
+  }
+  for (const node of document.querySelectorAll('[data-i18n-placeholder]')) {
+    node.placeholder = uiText(node.dataset.i18nPlaceholder);
+  }
+  updateProfileSummaryUI();
+  renderCalculation();
+  renderPreview();
+}
+
+language.onchange = () => {
+  langChoice = matchLanguage(language.value);
+  try {
+    if (langChoice) localStorage.setItem('archive:labor-receipt:v002:' + LANG_KEY, langChoice);
+    else localStorage.removeItem('archive:labor-receipt:v002:' + LANG_KEY);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!langChoice) translate(); });
+
+// Bank datalist
+const bankList = el('twBankList');
+for (const b of TW_BANKS) {
+  const opt = document.createElement('option');
+  opt.value = b;
+  bankList.appendChild(opt);
+}
+
+// Local Profile Persistence (text fields ONLY; never images or signatures)
+function hasSavedProfileData() {
+  return Boolean(
+    state.payeeName.trim() || state.payeeId.trim() ||
+    state.bankName.trim() || state.bankAccount.trim() ||
+    state.payeePhone.trim() || state.payeeAddress.trim()
+  );
+}
+
+function formatMaskedAccount(acc) {
+  const clean = String(acc || '').trim();
+  if (!clean) return '';
+  if (clean.length <= 4) return clean;
+  return '****' + clean.slice(-4);
+}
+
+function updateProfileSummaryUI() {
+  const bar = el('profileSummaryBar');
+  const fieldsWrap = el('payeeProfileFields');
+  const toggleBtn = el('toggleProfileEdit');
+  const canCollapse = state.rememberProfile && hasSavedProfileData();
+  if (!canCollapse) {
+    profileCollapsed = false;
+    bar.hidden = true;
+    fieldsWrap.hidden = false;
+    return;
+  }
+  const parts = [];
+  if (state.payeeName.trim()) parts.push(state.payeeName.trim());
+  const bankLabel = [state.bankName.trim(), formatMaskedAccount(state.bankAccount)].filter(Boolean).join(' ');
+  if (bankLabel) parts.push(bankLabel);
+  else if (state.payeePhone.trim()) parts.push(state.payeePhone.trim());
+  el('profileSummaryText').textContent = parts.join(' · ') || '—';
+  bar.hidden = false;
+  fieldsWrap.hidden = profileCollapsed;
+  toggleBtn.textContent = uiText(profileCollapsed ? 'expandProfileBtn' : 'collapseProfileBtn');
+  toggleBtn.setAttribute('aria-expanded', String(!profileCollapsed));
+}
+
+function loadSavedProfile() {
+  try {
+    const raw = localStorage.getItem('archive:labor-receipt:v002:' + PROFILE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+    const fields = ['payeeName', 'payeeId', 'payeePhone', 'payeeAddress', 'bankName', 'bankAccount', 'bankAccountName', 'taxYear'];
+    for (const f of fields) {
+      if (typeof saved[f] === 'string') state[f] = saved[f];
+    }
+    if (typeof saved.nhiExempt === 'boolean') state.nhiExempt = saved.nhiExempt;
+    state.rememberProfile = true;
+    if (hasSavedProfileData()) profileCollapsed = true;
+  } catch {
+    try { localStorage.removeItem('archive:labor-receipt:v002:' + PROFILE_KEY); } catch {}
+  }
+}
+
+function persistProfileIfEnabled() {
+  if (!state.rememberProfile) {
+    try { localStorage.removeItem('archive:labor-receipt:v002:' + PROFILE_KEY); } catch {}
+    return;
+  }
+  try {
+    localStorage.setItem('archive:labor-receipt:v002:' + PROFILE_KEY, JSON.stringify({
+      payeeName: state.payeeName,
+      payeeId: state.payeeId,
+      payeePhone: state.payeePhone,
+      payeeAddress: state.payeeAddress,
+      bankName: state.bankName,
+      bankAccount: state.bankAccount,
+      bankAccountName: state.bankAccountName,
+      taxYear: state.taxYear,
+      nhiExempt: state.nhiExempt
+    }));
+  } catch {}
+}
+
+function syncInputsFromState() {
+  el('taxYear').value = state.taxYear;
+  el('grossAmount').value = state.gross > 0 ? String(state.gross) : '';
+  el('nhiExempt').checked = state.nhiExempt;
+  el('projectTitle').value = state.projectTitle;
+  el('servicePeriod').value = state.servicePeriod;
+  el('payDate').value = state.payDate;
+  el('receiptNo').value = state.receiptNo;
+  el('payerName').value = state.payerName;
+  el('payerTaxId').value = state.payerTaxId;
+  el('payeeName').value = state.payeeName;
+  el('payeeId').value = state.payeeId;
+  el('payeePhone').value = state.payeePhone;
+  el('payeeAddress').value = state.payeeAddress;
+  el('bankName').value = state.bankName;
+  el('bankAccount').value = state.bankAccount;
+  el('bankAccountName').value = state.bankAccountName;
+  el('notes').value = state.notes;
+  el('watermarkText').value = state.watermarkText;
+  el('watermarkEnabled').checked = state.watermarkEnabled;
+  el('watermarkStyle').value = state.watermarkStyle;
+  el('rememberProfile').checked = state.rememberProfile;
+  for (const btn of document.querySelectorAll('[data-income-type]')) {
+    const active = btn.dataset.incomeType === state.incomeType;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+}
+
+// Compute and update live calculation ledger
+function getCurrentCalc() {
+  return calcReceipt({
+    gross: state.gross,
+    incomeType: state.incomeType,
+    taxYear: state.taxYear,
+    nhiExempt: state.nhiExempt
+  });
+}
+
+function renderCalculation() {
+  const calc = getCurrentCalc();
+  const typeMeta = INCOME_TYPES[calc.incomeType];
+  el('incomeTypeHint').textContent = currentLang === 'en'
+    ? `${typeMeta.nameEn} — ${calc.incomeType === '50' ? `NHI ≥ $${formatTWD(calc.nhiThreshold)}, Tax ≥ $${formatTWD(calc.taxThreshold)}` : 'NHI ≥ $20,000 (2.11%), Tax > $2,000 (10%)'}`
+    : `${typeMeta.nameZh}：${typeMeta.descZh}`;
+
+  el('statGross').textContent = `NT$ ${formatTWD(calc.gross)}`;
+  el('statTax').textContent = calc.tax > 0 ? `− NT$ ${formatTWD(calc.tax)}` : 'NT$ 0';
+  el('statTax').classList.toggle('has-value', calc.tax > 0);
+  el('statNhi').textContent = calc.nhi > 0 ? `− NT$ ${formatTWD(calc.nhi)}` : 'NT$ 0';
+  el('statNhi').classList.toggle('has-value', calc.nhi > 0);
+  el('statNet').textContent = `NT$ ${formatTWD(calc.net)}`;
+  el('mobileNet').textContent = `NT$ ${formatTWD(calc.net)}`;
+  el('statChinese').textContent = `新台幣 ${toChineseCurrency(calc.net)}`;
+
+  const taxBadge = el('statTaxNote');
+  if (calc.gross === 0) {
+    taxBadge.textContent = currentLang === 'en' ? 'Enter amount' : '請輸入金額';
+    taxBadge.classList.remove('is-hit');
+  } else if (calc.taxApplicable) {
+    taxBadge.textContent = currentLang === 'en'
+      ? `≥ threshold · ${Math.round(calc.taxRate * 100)}%`
+      : calc.incomeType === '50'
+        ? `達 $${formatTWD(calc.taxThreshold)}，預扣 5%`
+        : '稅額逾 $2,000，預扣 10%';
+    taxBadge.classList.add('is-hit');
+  } else {
+    taxBadge.textContent = currentLang === 'en'
+      ? 'Below threshold · exempt'
+      : calc.incomeType === '50'
+        ? `未達 $${formatTWD(calc.taxThreshold)} 免預扣`
+        : '稅額未逾 $2,000 免預扣';
+    taxBadge.classList.remove('is-hit');
+  }
+
+  const nhiBadge = el('statNhiNote');
+  if (calc.gross === 0) {
+    nhiBadge.textContent = currentLang === 'en' ? 'Enter amount' : '請輸入金額';
+    nhiBadge.classList.remove('is-hit');
+  } else if (calc.nhiExempt) {
+    nhiBadge.textContent = currentLang === 'en' ? 'Exempt checked' : '已勾選免扣';
+    nhiBadge.classList.remove('is-hit');
+  } else if (calc.nhiApplicable) {
+    nhiBadge.textContent = currentLang === 'en'
+      ? `≥ $${formatTWD(calc.nhiThreshold)} · 2.11%`
+      : `達 $${formatTWD(calc.nhiThreshold)}，扣 2.11%`;
+    nhiBadge.classList.add('is-hit');
+  } else {
+    nhiBadge.textContent = currentLang === 'en'
+      ? `< $${formatTWD(calc.nhiThreshold)} · exempt`
+      : `未達 $${formatTWD(calc.nhiThreshold)} 免扣`;
+    nhiBadge.classList.remove('is-hit');
+  }
+
+  // ID checksum hint (non-blocking)
+  const idCheck = validateTaiwanId(state.payeeId);
+  const idHint = el('payeeIdHint');
+  idHint.classList.remove('is-valid', 'is-warn');
+  if (idCheck.state === 'empty') {
+    idHint.textContent = '';
+  } else if (idCheck.state === 'valid') {
+    idHint.textContent = uiText('idValid');
+    idHint.classList.add('is-valid');
+  } else {
+    idHint.textContent = uiText('idWarn');
+    idHint.classList.add('is-warn');
+  }
+}
+
+function renderPreview() {
+  const calc = getCurrentCalc();
+  const dateStr = state.payDate || todayISO();
+  el('pvPayDate').textContent = dateStr;
+  el('pvSignDate').textContent = dateStr;
+  el('pvReceiptNoWrap').hidden = !state.receiptNo;
+  el('pvReceiptNo').textContent = state.receiptNo;
+  el('pvPayerName').textContent = state.payerName || '（未填寫）';
+  el('pvPayerTaxId').textContent = state.payerTaxId || '—';
+  el('pvProjectTitle').textContent = state.projectTitle || '（未填寫項目名稱）';
+  el('pvServicePeriod').textContent = state.servicePeriod || dateStr;
+
+  el('pvCheck9A').classList.toggle('is-checked', calc.incomeType === '9A');
+  el('pvCheck9B').classList.toggle('is-checked', calc.incomeType === '9B');
+  el('pvCheck50').classList.toggle('is-checked', calc.incomeType === '50');
+
+  el('pvGross').textContent = formatTWD(calc.gross);
+  el('pvTaxYearNote').textContent = `適用 ${calc.taxYear} 年度稅法門檻（境內居住者）`;
+  el('pvTax').textContent = calc.tax > 0 ? `− ${formatTWD(calc.tax)}` : '0';
+  el('pvTaxDesc').textContent = calc.gross === 0 ? '尚未輸入給付金額'
+    : calc.taxApplicable
+      ? (calc.incomeType === '50' ? `達 ${calc.taxYear} 年門檻 $${formatTWD(calc.taxThreshold)}，預扣 5%` : '應扣稅額逾 $2,000，預扣 10%')
+      : (calc.incomeType === '50' ? `未達 ${calc.taxYear} 年門檻 $${formatTWD(calc.taxThreshold)}，免預扣` : '應扣稅額未逾 $2,000，免預扣');
+
+  el('pvNhi').textContent = calc.nhi > 0 ? `− ${formatTWD(calc.nhi)}` : '0';
+  el('pvNhiDesc').textContent = calc.gross === 0 ? '尚未輸入給付金額'
+    : calc.nhiExempt ? '已勾選免扣（如職業工會投保／附證明）'
+    : calc.nhiApplicable ? `達門檻 $${formatTWD(calc.nhiThreshold)}，按 2.11% 四捨五入`
+    : `未達門檻 $${formatTWD(calc.nhiThreshold)}，免扣補充保費`;
+
+  el('pvDeduction').textContent = calc.totalDeduction > 0 ? `− ${formatTWD(calc.totalDeduction)}` : '0';
+  el('pvNet').textContent = `NT$ ${formatTWD(calc.net)}`;
+  el('pvChinese').textContent = `新台幣 ${toChineseCurrency(calc.net)}`;
+
+  el('pvPayeeName').textContent = state.payeeName || '—';
+  el('pvPayeeId').textContent = state.payeeId || '—';
+  el('pvPayeePhone').textContent = state.payeePhone || '—';
+  el('pvBankName').textContent = state.bankName || '—';
+  el('pvBankAccountName').textContent = state.bankAccountName || state.payeeName || '—';
+  el('pvBankAccount').textContent = state.bankAccount || '—';
+  el('pvPayeeAddress').textContent = state.payeeAddress || '—';
+
+  const noteNode = el('pvNotes');
+  if (state.notes) {
+    noteNode.hidden = false;
+    noteNode.textContent = `備註：${state.notes}`;
+  } else {
+    noteNode.hidden = true;
+    noteNode.textContent = '';
+  }
+
+  // Preview signature
+  if (state.signatureDataUrl) {
+    el('pvSignature').setAttribute('src', state.signatureDataUrl);
+    el('pvSignature').hidden = false;
+    el('pvSigEmpty').hidden = true;
+  } else {
+    el('pvSignature').removeAttribute('src');
+    el('pvSignature').hidden = true;
+    el('pvSigEmpty').hidden = false;
+  }
+}
+
+// Refresh all watermarked attachment previews
+async function reprocessSlot(slot) {
+  const cap = slot[0].toUpperCase() + slot.slice(1);
+  const thumbWrap = el('thumb' + cap);
+  const thumbImg = el('imgThumb' + cap);
+  const pvImg = el('pvImg' + cap);
+  const pvEmpty = el('pvEmpty' + cap);
+
+  if (!rawAttachments[slot]) {
+    watermarkedImages[slot] = null;
+    thumbWrap.hidden = true;
+    thumbImg.removeAttribute('src');
+    pvImg.removeAttribute('src');
+    pvImg.hidden = true;
+    pvEmpty.hidden = false;
+    return;
+  }
+  try {
+    const out = await renderWatermarkedImage(rawAttachments[slot], {
+      text: state.watermarkText,
+      enabled: state.watermarkEnabled,
+      style: state.watermarkStyle,
+      rotation: rotations[slot]
+    });
+    watermarkedImages[slot] = out;
+    thumbImg.setAttribute('src', out);
+    thumbWrap.hidden = false;
+    pvImg.setAttribute('src', out);
+    pvImg.hidden = false;
+    pvEmpty.hidden = true;
+  } catch {
+    showToast(uiText('toastImgFail'));
+  }
+}
+
+let wmDebounce = null;
+function scheduleReprocessAll() {
+  clearTimeout(wmDebounce);
+  wmDebounce = setTimeout(() => {
+    for (const slot of ['idFront', 'idBack', 'passbook']) {
+      if (rawAttachments[slot]) reprocessSlot(slot);
+    }
+  }, 180);
+}
+
+// Bind attachment upload / rotate / delete controls
+function bindAttachmentSlot(slot) {
+  const cap = slot[0].toUpperCase() + slot.slice(1);
+  const fileInput = el('file' + cap);
+  const rotBtn = el('rot' + cap);
+  const delBtn = el('del' + cap);
+
+  fileInput.onchange = async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      rawAttachments[slot] = await readFileAsDataURL(file);
+      rotations[slot] = 0;
+      await reprocessSlot(slot);
+      showToast(uiText('toastWmUpdated'));
+    } catch {
+      showToast(uiText('toastImgFail'));
+    } finally {
+      fileInput.value = '';
+    }
+  };
+  rotBtn.onclick = async () => {
+    if (!rawAttachments[slot]) return;
+    rotations[slot] = (rotations[slot] + 90) % 360;
+    await reprocessSlot(slot);
+  };
+  delBtn.onclick = () => {
+    rawAttachments[slot] = null;
+    rotations[slot] = 0;
+    reprocessSlot(slot);
+  };
+}
+['idFront', 'idBack', 'passbook'].forEach(bindAttachmentSlot);
+
+// Wire text & numeric fields
+const fieldBindings = [
+  ['projectTitle', 'projectTitle'],
+  ['servicePeriod', 'servicePeriod'],
+  ['payDate', 'payDate'],
+  ['receiptNo', 'receiptNo'],
+  ['payerName', 'payerName'],
+  ['payerTaxId', 'payerTaxId'],
+  ['payeeName', 'payeeName'],
+  ['payeeId', 'payeeId'],
+  ['payeePhone', 'payeePhone'],
+  ['payeeAddress', 'payeeAddress'],
+  ['bankName', 'bankName'],
+  ['bankAccount', 'bankAccount'],
+  ['bankAccountName', 'bankAccountName'],
+  ['notes', 'notes']
+];
+for (const [id, key] of fieldBindings) {
+  el(id).addEventListener('input', () => {
+    state[key] = el(id).value;
+    if (key === 'payerName' && state.watermarkAutoSync) {
+      const suggested = state.payerName.trim()
+        ? uiText('wmForPayer').replace('{payer}', state.payerName.trim())
+        : uiText('wmDefault');
+      state.watermarkText = suggested;
+      el('watermarkText').value = suggested;
+      scheduleReprocessAll();
+    }
+    if (key === 'payeeId') renderCalculation();
+    renderPreview();
+    persistProfileIfEnabled();
+    updateProfileSummaryUI();
+  });
+}
+
+function clearReverseHint() {
+  const hint = el('reverseHint');
+  if (hint.textContent) hint.textContent = '';
+}
+
+el('grossAmount').addEventListener('input', () => {
+  const val = Number(el('grossAmount').value);
+  state.gross = Number.isFinite(val) && val > 0 ? Math.floor(val) : 0;
+  clearReverseHint();
+  renderCalculation();
+  renderPreview();
+});
+
+for (const chip of document.querySelectorAll('[data-quick-amount]')) {
+  chip.onclick = () => {
+    state.gross = Number(chip.dataset.quickAmount);
+    el('grossAmount').value = String(state.gross);
+    clearReverseHint();
+    renderCalculation();
+    renderPreview();
+  };
+}
+
+el('taxYear').onchange = () => {
+  state.taxYear = el('taxYear').value;
+  clearReverseHint();
+  renderCalculation();
+  renderPreview();
+  persistProfileIfEnabled();
+};
+
+el('nhiExempt').onchange = () => {
+  state.nhiExempt = el('nhiExempt').checked;
+  clearReverseHint();
+  renderCalculation();
+  renderPreview();
+  persistProfileIfEnabled();
+};
+
+for (const btn of document.querySelectorAll('[data-income-type]')) {
+  btn.onclick = () => {
+    state.incomeType = btn.dataset.incomeType;
+    for (const b of document.querySelectorAll('[data-income-type]')) {
+      const active = b === btn;
+      b.classList.toggle('is-active', active);
+      b.setAttribute('aria-pressed', String(active));
+    }
+    clearReverseHint();
+    renderCalculation();
+    renderPreview();
+  };
+}
+
+// Reverse net -> gross helper
+el('toggleReverse').onclick = () => {
+  const panel = el('reversePanel');
+  panel.hidden = !panel.hidden;
+  if (!panel.hidden) el('targetNet').focus();
+};
+el('applyReverse').onclick = () => {
+  const target = Number(el('targetNet').value);
+  const res = reverseGrossFromNet(target, {
+    incomeType: state.incomeType,
+    taxYear: state.taxYear,
+    nhiExempt: state.nhiExempt
+  });
+  if (!res) {
+    el('reverseHint').textContent = currentLang === 'en' ? 'Enter a positive amount.' : '請輸入大於 0 的目標實領金額';
+    return;
+  }
+  state.gross = res.gross;
+  el('grossAmount').value = String(res.gross);
+  el('reverseHint').textContent = `${uiText('reverseDone')}：NT$ ${formatTWD(res.gross)}（實領 NT$ ${formatTWD(res.net)}）`;
+  renderCalculation();
+  renderPreview();
+};
+
+// Watermark controls
+el('watermarkText').addEventListener('input', () => {
+  state.watermarkAutoSync = false;
+  state.watermarkText = el('watermarkText').value;
+  scheduleReprocessAll();
+});
+el('watermarkEnabled').onchange = () => {
+  state.watermarkEnabled = el('watermarkEnabled').checked;
+  scheduleReprocessAll();
+};
+el('watermarkStyle').onchange = () => {
+  state.watermarkStyle = el('watermarkStyle').value;
+  scheduleReprocessAll();
+};
+
+// Remember profile, New Receipt (with Undo), & inline Clear Personal Data confirmation (zero native confirm())
+el('toggleProfileEdit').onclick = () => {
+  profileCollapsed = !profileCollapsed;
+  updateProfileSummaryUI();
+};
+
+el('rememberProfile').onchange = () => {
+  state.rememberProfile = el('rememberProfile').checked;
+  persistProfileIfEnabled();
+  updateProfileSummaryUI();
+  if (state.rememberProfile) showToast(uiText('toastSavedProfile'));
+};
+
+el('newReceiptBtn').onclick = () => {
+  const snapshot = {
+    state: { ...state },
+    rawAttachments: { ...rawAttachments },
+    rotations: { ...rotations },
+    sigStrokes: sigStrokes.map(s => ({ color: s.color, points: s.points.map(p => ({ ...p })) }))
+  };
+  const fresh = defaultState();
+  state = {
+    ...fresh,
+    taxYear: state.taxYear,
+    nhiExempt: state.nhiExempt,
+    payeeName: state.payeeName,
+    payeeId: state.payeeId,
+    payeePhone: state.payeePhone,
+    payeeAddress: state.payeeAddress,
+    bankName: state.bankName,
+    bankAccount: state.bankAccount,
+    bankAccountName: state.bankAccountName,
+    rememberProfile: state.rememberProfile,
+    watermarkText: uiText('wmDefault'),
+    watermarkAutoSync: true
+  };
+  rawAttachments.idFront = rawAttachments.idBack = rawAttachments.passbook = null;
+  rotations.idFront = rotations.idBack = rotations.passbook = 0;
+  ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+  sigStrokes = [];
+  redrawSignature();
+  syncInputsFromState();
+  clearReverseHint();
+  if (state.rememberProfile && hasSavedProfileData()) profileCollapsed = true;
+  updateProfileSummaryUI();
+  renderCalculation();
+  renderPreview();
+  showToast(uiText('toastNewReceipt'), {
+    undo: () => {
+      state = { ...snapshot.state };
+      Object.assign(rawAttachments, snapshot.rawAttachments);
+      Object.assign(rotations, snapshot.rotations);
+      ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+      sigStrokes = snapshot.sigStrokes;
+      redrawSignature();
+      syncInputsFromState();
+      updateProfileSummaryUI();
+      renderCalculation();
+      renderPreview();
+      showToast(uiText('toastUndone'));
+    }
+  });
+};
+
+el('clearPersonalBtn').onclick = () => {
+  el('clearConfirmBox').hidden = false;
+};
+el('clearConfirmNo').onclick = () => {
+  el('clearConfirmBox').hidden = true;
+};
+el('clearConfirmYes').onclick = () => {
+  try { localStorage.removeItem('archive:labor-receipt:v002:' + PROFILE_KEY); } catch {}
+  state = defaultState();
+  profileCollapsed = false;
+  rawAttachments.idFront = rawAttachments.idBack = rawAttachments.passbook = null;
+  rotations.idFront = rotations.idBack = rotations.passbook = 0;
+  ['idFront', 'idBack', 'passbook'].forEach(reprocessSlot);
+  sigStrokes = [];
+  redrawSignature();
+  syncInputsFromState();
+  updateProfileSummaryUI();
+  renderCalculation();
+  renderPreview();
+  el('clearConfirmBox').hidden = true;
+  clearReverseHint();
+  showToast(uiText('toastCleared'));
+};
+
+// Mobile tabs
+const workspace = document.querySelector('.workspace');
+function setMobileView(view) {
+  workspace.dataset.mobileView = view;
+  const isEdit = view === 'edit';
+  el('tabEdit').classList.toggle('is-active', isEdit);
+  el('tabEdit').setAttribute('aria-selected', String(isEdit));
+  el('tabPreview').classList.toggle('is-active', !isEdit);
+  el('tabPreview').setAttribute('aria-selected', String(!isEdit));
+  if (!isEdit) window.scrollTo({ top: 0, behavior: 'auto' });
+}
+el('tabEdit').onclick = () => setMobileView('edit');
+el('tabPreview').onclick = () => setMobileView('preview');
+el('mobileQuickPreview').onclick = () => setMobileView('preview');
+
+// Signature Pad (Pointer Events: mouse + touch + stylus)
+const sigCanvas = el('signatureCanvas');
+const sigCtx = sigCanvas.getContext('2d');
+
+function canvasPoint(evt) {
+  const rect = sigCanvas.getBoundingClientRect();
+  return {
+    x: ((evt.clientX - rect.left) / Math.max(rect.width, 1)) * sigCanvas.width,
+    y: ((evt.clientY - rect.top) / Math.max(rect.height, 1)) * sigCanvas.height
+  };
+}
+
+function commitSignature() {
+  const hasSig = sigStrokes.length > 0;
+  el('sigPlaceholder').hidden = hasSig;
+  el('sigStatus').textContent = hasSig ? uiText('sigDone') : uiText('sigEmpty');
+  state.signatureDataUrl = hasSig ? sigCanvas.toDataURL('image/png') : '';
+  renderPreview();
+}
+
+function redrawSignature() {
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  for (const stroke of sigStrokes) {
+    if (!stroke.points.length) continue;
+    sigCtx.strokeStyle = stroke.color;
+    sigCtx.fillStyle = stroke.color;
+    sigCtx.lineWidth = 4;
+    if (stroke.points.length === 1) {
+      sigCtx.beginPath();
+      sigCtx.arc(stroke.points[0].x, stroke.points[0].y, 2.2, 0, Math.PI * 2);
+      sigCtx.fill();
+      continue;
+    }
+    sigCtx.beginPath();
+    sigCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+    for (let i = 1; i < stroke.points.length; i++) {
+      sigCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+    }
+    sigCtx.stroke();
+  }
+  commitSignature();
+}
+
+sigCanvas.addEventListener('pointerdown', evt => {
+  evt.preventDefault();
+  sigCanvas.setPointerCapture(evt.pointerId);
+  const pt = canvasPoint(evt);
+  activeStroke = { color: penColor, points: [pt] };
+  sigStrokes.push(activeStroke);
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.fillStyle = penColor;
+  sigCtx.beginPath();
+  sigCtx.arc(pt.x, pt.y, 2.2, 0, Math.PI * 2);
+  sigCtx.fill();
+  el('sigPlaceholder').hidden = true;
+  el('sigStatus').textContent = uiText('sigDone');
+});
+sigCanvas.addEventListener('pointermove', evt => {
+  if (!activeStroke) return;
+  evt.preventDefault();
+  const prev = activeStroke.points[activeStroke.points.length - 1];
+  const curr = canvasPoint(evt);
+  activeStroke.points.push(curr);
+  sigCtx.strokeStyle = activeStroke.color;
+  sigCtx.lineWidth = 4;
+  sigCtx.lineCap = 'round';
+  sigCtx.lineJoin = 'round';
+  sigCtx.beginPath();
+  sigCtx.moveTo(prev.x, prev.y);
+  sigCtx.lineTo(curr.x, curr.y);
+  sigCtx.stroke();
+});
+const finishStroke = () => {
+  if (!activeStroke) return;
+  activeStroke = null;
+  commitSignature();
+};
+sigCanvas.addEventListener('pointerup', finishStroke);
+sigCanvas.addEventListener('pointercancel', finishStroke);
+
+el('penBlack').onclick = () => {
+  penColor = '#1c201e';
+  el('penBlack').classList.add('is-active');
+  el('penBlue').classList.remove('is-active');
+};
+el('penBlue').onclick = () => {
+  penColor = '#1b4079';
+  el('penBlue').classList.add('is-active');
+  el('penBlack').classList.remove('is-active');
+};
+el('sigUndo').onclick = () => {
+  if (!sigStrokes.length) return;
+  sigStrokes.pop();
+  redrawSignature();
+};
+el('sigClear').onclick = () => {
+  sigStrokes = [];
+  redrawSignature();
+};
+
+// Export Actions
+el('btnPrint').onclick = () => {
+  window.print();
+};
+
+el('btnExportPng').onclick = async () => {
+  const btn = el('btnExportPng');
+  btn.disabled = true;
+  try {
+    const calc = getCurrentCalc();
+    const blob = await exportReceiptPNG(state, calc, watermarkedImages);
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const safeDate = (state.payDate || todayISO()).replace(/[^0-9-]/g, '');
+    const safeName = (state.payeeName || 'receipt').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 24);
+    link.setAttribute('href', url);
+    link.download = `勞報單_${safeName}_${safeDate}.png`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(uiText('toastPngOk'));
+  } catch {
+    showToast(uiText('toastPngFail'));
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch { /* Fall through to legacy selection copy for file:// or non-HTTPS LAN */ }
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw Error('copy failed');
+}
+
+el('btnCopySummary').onclick = async () => {
+  const calc = getCurrentCalc();
+  const typeMeta = INCOME_TYPES[calc.incomeType];
+  const lines = [
+    `【勞務報酬單試算摘要】`,
+    state.projectTitle ? `項目：${state.projectTitle}` : null,
+    state.payerName ? `給付單位：${state.payerName}${state.payerTaxId ? `（統編 ${state.payerTaxId}）` : ''}` : null,
+    `所得類別：${calc.incomeType} ${typeMeta.nameZh}`,
+    `應領金額：NT$ ${formatTWD(calc.gross)}`,
+    `代扣所得稅：NT$ ${formatTWD(calc.tax)}`,
+    `代扣二代健保(2.11%)：NT$ ${formatTWD(calc.nhi)}${calc.nhiExempt ? '（免扣）' : ''}`,
+    `實領金額：NT$ ${formatTWD(calc.net)}（新台幣${toChineseCurrency(calc.net)}）`
+  ].filter(Boolean);
+  try {
+    await copyText(lines.join('\n'));
+    showToast(uiText('toastCopied'));
+  } catch {
+    showToast(uiText('toastCopyFail'));
+  }
+};
+
+// Privacy-safe share button (R053): shares ONLY the clean canonical URL, never any personal data!
+el('btnShare').onclick = async () => {
+  const shareUrl = 'https://peterkuo.github.io/labor-receipt/';
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: uiText('appTitle'),
+        text: currentLang === 'en'
+          ? 'Zero-upload Taiwan labor receipt generator (100% local)'
+          : '零上傳勞報單 — 100% 本機試算二代健保與所得稅、浮水印證件與手寫簽名',
+        url: shareUrl
+      });
+      return;
+    }
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+  }
+  try {
+    await copyText(shareUrl);
+    showToast(uiText('toastShared'));
+  } catch {
+    showToast(uiText('toastCopyFail'));
+  }
+};
+
+// Help Dialog
+el('help').onclick = () => dialog.showModal();
+dialog.addEventListener('click', evt => {
+  if (evt.target === dialog) dialog.close();
+});
+
+// Initialize
+loadSavedProfile();
+syncInputsFromState();
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'labor-receipt-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
